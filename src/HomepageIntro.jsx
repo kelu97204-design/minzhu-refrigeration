@@ -1,40 +1,205 @@
-import React, {useState} from 'react';
-import {ArrowUpRight, ArrowRight, ArrowDown} from 'lucide-react';
-import {asset} from './assets.js';
+import React, { useState } from 'react';
+import { ArrowUpRight, ArrowRight, ArrowDown } from 'lucide-react';
+import { asset } from './assets.js';
 
-export function ProductHero({lang}) {
+export function ProductHero({ lang }) {
   const [series, setSeries] = useState('four');
-  const l = (en, zh) => lang === 'zh' ? zh : en;
-  return <section id="top" className="product-hero" aria-labelledby="hero-title">
-    <div className="product-hero-copy">
-      <p className="eyebrow">COOLMEIKE / {l('REFRIGERATION', '制冷设备')}</p>
-      <h1 id="hero-title">{l('At the heart', '制冷核心，')}<br/><span>{l('of cooling.', '从这里开始。')}</span></h1>
-      <p className="product-hero-description">{l('Semi-hermetic compressors, condensing units and components. Find the right starting point for your refrigeration system.', '半封闭压缩机、冷凝机组与配套部件。为你的制冷系统，找到合适的产品。')}</p>
-      <div className="hero-actions"><a className="contact-pill" href="#products">{l('Explore models', '查看型号')}<ArrowRight size={18}/></a><a className="quiet-link" href="#contact">{l('Request a quote', '获取报价')}<ArrowUpRight size={17}/></a></div>
-      <p className="hero-origin">{l('Manufactured in Yuhuan, China.', '中国 · 玉环制造')}<br/>{l('Independently manufactured compatible compressors.', '独立制造的兼容型压缩机。')}</p>
-    </div>
-    <div className="product-hero-visual">
-      <div className="hero-series" role="group" aria-label={l('Compressor series', '压缩机系列')}>
-        <button aria-pressed={series==='four'} onClick={()=>setSeries('four')}>{l('4-cylinder', '四缸系列')}</button>
-        <button aria-pressed={series==='six'} onClick={()=>setSeries('six')}>{l('6-cylinder', '六缸系列')}</button>
+  const l = (en, zh) => (lang === 'zh' ? zh : en);
+
+  return (
+    <section id="top" className="product-hero-band" aria-labelledby="hero-title">
+      <div className="product-hero">
+        <div className="product-hero-copy">
+          <p className="eyebrow">
+            {l('COOLMEIKE · YUHUAN, CHINA · EST. 1992', 'COOLMEIKE 库美克 · 中国玉环 · 始于 1992')}
+          </p>
+          <h1 id="hero-title">
+            {l('Semi-Hermetic', '半封闭往复式')}
+            <span>{l('Reciprocating Compressors.', '制冷压缩机。')}</span>
+          </h1>
+          <p className="product-hero-description">
+            {l(
+              'Independently manufactured semi-hermetic compressors (5–40 HP), condensing units, and heat-exchange components for cold storage and commercial refrigeration.',
+              '自主制造 5–40 HP 半封闭制冷压缩机、冷凝机组及换热配套部件，适用于冷库储藏与商业制冷系统。',
+            )}
+          </p>
+          <div className="hero-actions">
+            <a className="btn" href="#products">
+              {l('Explore 7 Models', '浏览 7 款主推型号')}
+              <ArrowRight size={17} />
+            </a>
+            <a className="btn btn-ghost-dark" href="#contact">
+              {l('Upload Nameplate / Inquiry', '上传铭牌 / 获取报价')}
+              <ArrowUpRight size={17} />
+            </a>
+          </div>
+          <p className="hero-origin">
+            {l(
+              'Manufactured in Yuhuan, Zhejiang, China. Compatible replacement options for selected BITZER® applications.',
+              '中国浙江玉环工厂直造 · 面向部分 BITZER® 应用提供独立制造的兼容替换方案。',
+            )}
+          </p>
+          <div className="hero-spec-strip">
+            <div>
+              <span>{l('Power Range', '功率范围')}</span>
+              <strong>5 – 40 HP</strong>
+            </div>
+            <div>
+              <span>{l('Displacement', '排气量范围')}</span>
+              <strong>26.8 – 151.6 m³/h</strong>
+            </div>
+            <div>
+              <span>{l('Configuration', '气缸结构')}</span>
+              <strong>{l('4 & 6 Cylinders', '4 缸 / 6 缸')}</strong>
+            </div>
+            <div>
+              <span>{l('Power Supply', '标准电源')}</span>
+              <strong>380–480V · 50/60Hz</strong>
+            </div>
+          </div>
+        </div>
+
+        <div className="product-hero-visual">
+          <div className="hero-visual-bar">
+            <span className="hero-visual-code">
+              {series === 'four'
+                ? l('SERIES 04 · 5–20 HP', '四缸系列 · 5–20 HP')
+                : l('SERIES 06 · 30–40 HP', '六缸系列 · 30–40 HP')}
+            </span>
+            <div className="hero-series" role="group" aria-label={l('Compressor series', '压缩机系列')}>
+              <button aria-pressed={series === 'four'} onClick={() => setSeries('four')}>
+                {l('4-Cylinder', '四缸系列')}
+              </button>
+              <button aria-pressed={series === 'six'} onClick={() => setSeries('six')}>
+                {l('6-Cylinder', '六缸系列')}
+              </button>
+            </div>
+          </div>
+
+          <div className="hero-equipment">
+            <img
+              key={series}
+              src={asset(`assets/hero/${series}-cylinder.png`)}
+              width={series === 'four' ? 505 : 564}
+              height={series === 'four' ? 335 : 371}
+              alt={l(
+                `${series === 'four' ? 'Four' : 'Six'}-cylinder compressor series photograph`,
+                `${series === 'four' ? '四' : '六'}缸压缩机系列实拍`,
+              )}
+              fetchPriority="high"
+            />
+          </div>
+
+          <div className="hero-product-caption">
+            <div>
+              <strong>
+                {series === 'four'
+                  ? l('4DC · 4TCS · 4PCS · 4G Series', '4DC · 4TCS · 4PCS · 4G 四缸系列')
+                  : l('6G · 6F High-Capacity Series', '6G · 6F 大排量六缸系列')}
+              </strong>
+              <span>
+                {l(
+                  'Factory series photograph · Configuration varies by model',
+                  '工厂系列实拍 · 具体配置以型号为准',
+                )}
+              </span>
+            </div>
+            <a href="#products" aria-label={l('Explore compressor models', '浏览压缩机型号')}>
+              <ArrowDown size={18} />
+            </a>
+          </div>
+        </div>
+
+        <div className="hero-facts">
+          <div>
+            <span>01</span>
+            <strong>{l('Semi-Hermetic Compressors', '半封闭制冷压缩机')}</strong>
+          </div>
+          <div>
+            <span>02</span>
+            <strong>{l('Air & Water-Cooled Units', '风冷 / 水冷冷凝机组')}</strong>
+          </div>
+          <div>
+            <span>03</span>
+            <strong>{l('Condensers & Spare Parts', '冷凝器与系统配件')}</strong>
+          </div>
+          <a href="#about">
+            {l('Factory Profile', '了解工厂')}
+            <ArrowUpRight size={15} />
+          </a>
+        </div>
       </div>
-      <div className="hero-equipment"><img key={series} src={asset(`assets/hero/${series}-cylinder.png`)} width={series==='four'?505:564} height={series==='four'?335:371} alt={l(`${series==='four'?'Four':'Six'}-cylinder compressor series photograph`, `${series==='four'?'四':'六'}缸压缩机系列实拍`)} fetchPriority="high"/></div>
-      <div className="hero-product-caption"><div><strong>{l('Semi-hermetic compressors', '半封闭制冷压缩机')}</strong><span>{l('Factory series photograph · Configuration varies by model', '工厂系列实拍 · 具体配置以型号为准')}</span></div><a href="#products" aria-label={l('Explore compressor models', '浏览压缩机型号')}><ArrowDown size={22}/></a></div>
-    </div>
-    <div className="hero-facts"><div><span>01</span><strong>{l('Compressors', '压缩机')}</strong></div><div><span>02</span><strong>{l('Condensing units', '冷凝机组')}</strong></div><div><span>03</span><strong>{l('System components', '系统配套')}</strong></div><a href="#about">{l('Meet the manufacturer', '了解制造企业')}<ArrowUpRight size={16}/></a></div>
-  </section>;
+    </section>
+  );
 }
 
-export function ApplicationGuide({lang,onSelect}) {
-  const l=(en,zh)=>lang==='zh'?zh:en;
-  const items=[
-    {title:l('Cold storage','冷藏与冷冻'),text:l('Start with the room temperature, cooling load and refrigerant.','从库温、制冷负荷与制冷剂开始，沟通设备需求。')},
-    {title:l('Commercial refrigeration','商业制冷'),text:l('Share your equipment type and operating conditions.','提供设备类型与运行工况，确认产品配置。')},
-    {title:l('Equipment & replacement','设备配套与替换'),text:l('Have a model or nameplate? Let’s check compatibility.','已有型号或铭牌照片？让我们协助确认适配。')},
+export function ApplicationGuide({ lang, onSelect }) {
+  const l = (en, zh) => (lang === 'zh' ? zh : en);
+  const items = [
+    {
+      title: l('Cold storage', '冷藏与冷冻'),
+      text: l(
+        'Provide target room temperature, cooling load, and refrigerant so we can confirm compressor capacity and configuration.',
+        '提供目标库温、制冷负荷与制冷剂，确认对应冷量与机组配置。',
+      ),
+    },
+    {
+      title: l('Commercial refrigeration', '商业制冷'),
+      text: l(
+        'Share cabinet or showcase specifications, power supply (50/60 Hz), and condensing conditions for model matching.',
+        '提供商用冷柜类型、电源制式（50/60 Hz）及冷凝工况，沟通适配型号。',
+      ),
+    },
+    {
+      title: l('Equipment & replacement', '设备配套与替换'),
+      text: l(
+        'Replacing an existing unit? Upload a clear nameplate photo or share the model code to check mounting and connection compatibility.',
+        '需要替换现有设备？上传清晰铭牌照片或告知原型号，核对底脚与接口尺寸。',
+      ),
+    },
   ];
-  return <section id="applications" className="application-guide">
-    <div className="section-heading"><p className="eyebrow">02 / {l('YOUR APPLICATION','应用需求')}</p><div className="heading-row"><h2>{l('Start with your application.','从你的使用场景开始。')}</h2><p className="section-intro">{l('Not sure which model you need? Tell us what your system needs to do.','还不确定型号？告诉我们你的系统需要解决什么问题。')}</p></div></div>
-    <div className="application-choices">{items.map((item,i)=><button key={i} onClick={()=>onSelect(item.title)} className="application-choice"><span className="choice-number">0{i+1}</span><div><h3>{item.title}</h3><p>{item.text}</p></div><ArrowUpRight size={24}/></button>)}</div>
-    <p className="application-footnote">{l('Final model selection depends on refrigerant, power supply and operating conditions.','具体型号须结合制冷剂、电源及运行工况确认。')}</p>
-  </section>;
+
+  return (
+    <section id="applications" className="application-guide">
+      <div className="application-guide-panel">
+        <div className="section-heading">
+          <p className="eyebrow">02 / {l('APPLICATION MATCHING', '应用选型')}</p>
+          <div className="heading-row">
+            <h2>{l('Select by operating requirement.', '按实际工况与用途选型。')}</h2>
+            <p className="section-intro">
+              {l(
+                'Not sure which model fits? Choose an operating scenario below to pre-fill your engineering inquiry.',
+                '如果不确定具体型号，选择以下应用场景即可带入询价需求。',
+              )}
+            </p>
+          </div>
+        </div>
+
+        <div className="application-choices">
+          {items.map((item, i) => (
+            <button
+              key={i}
+              type="button"
+              onClick={() => onSelect(item.title)}
+              className="application-choice"
+            >
+              <div className="application-choice-top">
+                <span className="choice-number">0{i + 1}</span>
+                <ArrowUpRight size={18} />
+              </div>
+              <h3>{item.title}</h3>
+              <p>{item.text}</p>
+            </button>
+          ))}
+        </div>
+
+        <p className="application-footnote">
+          {l(
+            'Final model selection depends on refrigerant, power supply, evaporating/condensing temperatures, and mounting geometry.',
+            '最终型号须结合制冷剂、电源制式、蒸发/冷凝温度及安装尺寸确认。',
+          )}
+        </p>
+      </div>
+    </section>
+  );
 }
