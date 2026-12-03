@@ -2,6 +2,7 @@ const ALLOWED_ORIGINS = new Set(['https://coolmeike.com', 'https://www.coolmeike
 const PHOTO_LIMIT = 10 * 1024 * 1024;
 const ATTACHMENT_LIMIT = 16 * 1024 * 1024;
 const REQUEST_LIMIT = ATTACHMENT_LIMIT + 256 * 1024;
+const RESEND_KEY_PATTERN = /^re_[A-Za-z0-9_-]+$/;
 const FIELD_LIMITS = {
   mode: 16, model: 120, customModel: 300, quantity: 100, email: 254,
   country: 120, powerSupply: 120, refrigerant: 60, application: 1000, lang: 8,
@@ -91,7 +92,10 @@ async function readAttachments(photos) {
 }
 
 async function submit(request, env) {
-  if (!env.RESEND_API_KEY) throw new InquiryError(503, 'BACKEND_UNAVAILABLE', 'Please use email or WhatsApp.');
+  const apiKey = env.RESEND_API_KEY?.trim();
+  if (!RESEND_KEY_PATTERN.test(apiKey || '')) {
+    throw new InquiryError(503, 'BACKEND_UNAVAILABLE', 'Please use email or WhatsApp.');
+  }
   const clientIp = request.headers.get('CF-Connecting-IP') || 'unknown';
   const { success } = await env.INQUIRY_LIMIT.limit({ key: clientIp });
   if (!success) throw new InquiryError(429, 'RATE_LIMITED', 'Please wait a minute and try again.');
@@ -110,26 +114,29 @@ async function submit(request, env) {
   };
   if (attachments.length) payload.attachments = attachments;
 
+  let upstreamStatus;
   try {
     const response = await fetch('https://api.resend.com/emails', {
       method: 'POST',
       headers: {
-        Authorization: `Bearer ${env.RESEND_API_KEY}`,
+        Authorization: `Bearer ${apiKey}`,
         'Content-Type': 'application/json',
         'Idempotency-Key': ref,
       },
       body: JSON.stringify(payload),
-      redirect: 'error',
+      redirect: 'manual',
       signal: AbortSignal.timeout(25000),
     });
     if (response.ok && typeof (await response.json()).id === 'string') {
       return { ok: true, inquiryId: ref, receivedAt: new Date().toISOString() };
     }
+    upstreamStatus = response.status;
     console.warn('Resend did not confirm acceptance', ref, response.status);
   } catch {
     console.warn('Resend unavailable', ref);
   }
-  throw new InquiryError(503, 'DELIVERY_FAILED', 'Delivery could not be confirmed. Please use email or WhatsApp.');
+  const code = upstreamStatus ? `DELIVERY_HTTP_${upstreamStatus}` : 'DELIVERY_UNAVAILABLE';
+  throw new InquiryError(503, code, 'Delivery could not be confirmed. Please use email or WhatsApp.');
 }
 
 export default {
@@ -138,7 +145,7 @@ export default {
     const headers = new Headers({ 'Cache-Control': 'no-store' });
     const json = (payload, status = 200) => Response.json(payload, { status, headers });
     if (pathname === '/api/health' && request.method === 'GET') {
-      return json({ ok: true, service: 'coolmeike-inquiry', configured: Boolean(env.RESEND_API_KEY) });
+      return json({ ok: true, service: 'coolmeike-inquiry', configured: RESEND_KEY_PATTERN.test(env.RESEND_API_KEY?.trim() || '') });
     }
     if (pathname !== '/api/inquiries') return json({ ok: false }, 404);
     const origin = request.headers.get('Origin');
