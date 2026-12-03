@@ -1,0 +1,14 @@
+{
+  "name": "coolmeike-inquiry",
+  "main": "index.mjs",
+  "compatibility_date": "2026-12-03",
+  "workers_dev": true,
+  "preview_urls": false,
+  "ratelimits": [
+    {
+      "name": "INQUIRY_LIMIT",
+      "namespace_id": "640292",
+      "simple": { "limit": 6, "period": 60 }
+    }
+  ]
+}

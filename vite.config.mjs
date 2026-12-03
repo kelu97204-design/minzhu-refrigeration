@@ -2,9 +2,9 @@ import { defineConfig } from "vite";
 import react from "@vitejs/plugin-react";
 import inquiryConfig from "./inquiry-config.json";
 
-const inquiryOrigin = inquiryConfig.renderOrigin;
-if (inquiryOrigin && !/^https:\/\/[a-z0-9][a-z0-9-]*\.onrender\.com$/.test(inquiryOrigin)) {
-  throw new Error("inquiry-config.json must use an HTTPS Render origin without a path.");
+const inquiryOrigin = inquiryConfig.workerOrigin;
+if (inquiryOrigin && !/^https:\/\/[a-z0-9-]+\.[a-z0-9-]+\.workers\.dev$/.test(inquiryOrigin)) {
+  throw new Error("inquiry-config.json must use an HTTPS Workers origin without a path.");
 }
 const connectSources = ["'self'", inquiryOrigin].filter(Boolean).join(" ");
 

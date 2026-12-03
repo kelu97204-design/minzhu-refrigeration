@@ -14,5 +14,3 @@ README.md
 *.zip
 
 .prerender/
-__pycache__/
-/inquiry-backend/quota.sqlite3*
