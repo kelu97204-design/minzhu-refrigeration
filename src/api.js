@@ -1,6 +1,7 @@
 import { nominalPowerText, productDescription, productTitle, specificationGroups } from './products.js';
 
 const API_BASE = ((typeof import.meta !== 'undefined' && import.meta.env && import.meta.env.VITE_API_BASE) || '').replace(/\/$/, '');
+const INQUIRY_BASE = (typeof __INQUIRY_ORIGIN__ !== 'undefined' && __INQUIRY_ORIGIN__) || API_BASE;
 
 export class ApiError extends Error {
   constructor(code, message, field) {
@@ -22,7 +23,7 @@ export function apiUrl(path) {
 export async function submitInquiry(formData) {
   let response;
   try {
-    response = await fetch(apiUrl('/api/inquiries'), {
+    response = await fetch(`${INQUIRY_BASE}/api/inquiries`, {
       method: 'POST',
       body: formData,
       headers: { Accept: 'application/json' },

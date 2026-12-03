@@ -370,6 +370,7 @@ export function SpecificationTable({ product, lang }) {
 
 const ALLOWED_IMAGE_TYPES = new Set(['image/jpeg', 'image/png', 'image/webp']);
 const MAX_FILE_BYTES = 10 * 1024 * 1024;
+const MAX_ATTACHMENT_BYTES = 16 * 1024 * 1024;
 const MAX_FILES = 3;
 
 export function InquirySummary({ lang, context }) {
@@ -477,6 +478,10 @@ export function InquirySummary({ lang, context }) {
             `${file.name} 超过单张 10 MB 限制。`,
           ),
         );
+        continue;
+      }
+      if (next.reduce((total, item) => total + item.file.size, file.size) > MAX_ATTACHMENT_BYTES) {
+        setFileError(choose(lang, 'Photos must be 16 MB or smaller in total.', '照片总大小不能超过 16 MB。'));
         continue;
       }
       next.push({
@@ -606,8 +611,8 @@ export function InquirySummary({ lang, context }) {
               <span className="field-hint">
                 {choose(
                   lang,
-                  'JPG, PNG, WebP · max 10 MB each. Focus on model, voltage & refrigerant.',
-                  '支持 JPG / PNG / WebP，单张不超过 10 MB，请拍清型号、电源与制冷剂。',
+                  'JPG, PNG, WebP · 10 MB per photo, 16 MB total. Show the model, voltage and refrigerant.',
+                  '支持 JPG / PNG / WebP，单张限 10 MB，总计限 16 MB。请拍清型号、电源与制冷剂。',
                 )}
               </span>
             </div>
