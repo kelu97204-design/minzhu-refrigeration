@@ -28,6 +28,27 @@ export const initialLanguage = () => 'en';
 export const detailUrl = (p) => asset(`products/${p.slug}/`);
 const choose = (lang, en, zh) => (lang === 'zh' ? zh : en);
 
+export function productWhatsAppUrl(p, lang = 'en') {
+  const message =
+    lang === 'zh'
+      ? `您好，我需要了解 COOLMEIKE ${p.model}（${p.nominalPower.hp} HP）兼容型半封闭压缩机的报价与货期：https://coolmeike.com/products/${p.slug}/`
+      : `Hi COOLMEIKE, I need a quote and lead time for the ${p.model} (${p.nominalPower.hp} HP) compatible semi-hermetic compressor: https://coolmeike.com/products/${p.slug}/`;
+  return `https://wa.me/8619557964334?text=${encodeURIComponent(message)}`;
+}
+
+function getRelatedProducts(product) {
+  const index = popularProducts.findIndex((item) => item.slug === product.slug);
+  if (index === -1) return popularProducts.slice(0, 3);
+  const picked = [];
+  for (let offset = 1; offset < popularProducts.length && picked.length < 3; offset += 1) {
+    if (index - offset >= 0) picked.push(popularProducts[index - offset]);
+    if (picked.length < 3 && index + offset < popularProducts.length) {
+      picked.push(popularProducts[index + offset]);
+    }
+  }
+  return picked;
+}
+
 // Source-page coordinates at 1344 px width; CSS windows preserve every source pixel.
 const photos = {
   small: [24, 450, 438, 345, 274],
@@ -373,11 +394,12 @@ const MAX_FILE_BYTES = 10 * 1024 * 1024;
 const MAX_ATTACHMENT_BYTES = 16 * 1024 * 1024;
 const MAX_FILES = 3;
 
-export function InquirySummary({ lang, context }) {
-  const [mode, setMode] = useState(() =>
-    typeof window !== 'undefined' && new URLSearchParams(window.location.search).has('model') ? 'quote' : 'quote',
-  );
+export function InquirySummary({ lang, context, defaultModel = '' }) {
+  const [mode, setMode] = useState('quote');
   const [model, setModel] = useState(() => {
+    if (defaultModel && popularProducts.some((p) => p.model === defaultModel)) {
+      return defaultModel;
+    }
     if (typeof window === 'undefined') return '';
     const q = new URLSearchParams(window.location.search).get('model');
     return popularProducts.some((p) => p.model === q) ? q : '';
@@ -555,8 +577,8 @@ export function InquirySummary({ lang, context }) {
         setFormError(
           choose(
             lang,
-            'Direct web upload is not connected on this preview host yet. Your entered information is kept below — send it directly via WhatsApp or Email (please attach your nameplate photo in the chat/email).',
-            '当前静态预览环境尚未连接表单接收后端。您填写的内容已完整保留，请点击下方 WhatsApp 或邮件直接发送（请在聊天或邮件中附上铭牌照片）。',
+            'Unable to reach the inquiry server right now. Your entered information is kept below — please send it directly via WhatsApp or Email (attach your nameplate photo in the chat/email).',
+            '暂时无法连接表单服务器。您填写的内容已完整保留，请点击下方 WhatsApp 或邮件直接发送（可在聊天或邮件中附上铭牌照片）。',
           ),
         );
       } else {
@@ -886,7 +908,9 @@ export function ProductDetail({ product: p, staticLang }) {
     document.querySelector('meta[name="description"]')?.setAttribute('content', seo.description);
   }, [lang, p]);
 
-  const quote = asset(`?model=${encodeURIComponent(p.model)}#contact`);
+  const quote = '#product-inquiry';
+  const whatsappUrl = productWhatsAppUrl(p, lang);
+  const related = getRelatedProducts(p);
 
   async function handleDatasheetDownload() {
     setDownloading(true);
@@ -989,6 +1013,9 @@ export function ProductDetail({ product: p, staticLang }) {
                     {l('Request a Quote', '获取报价')}
                     <ArrowUpRight size={17} />
                   </a>
+                  <a className="btn btn-whatsapp" href={whatsappUrl} target="_blank" rel="noopener noreferrer">
+                    {l('Chat on WhatsApp', 'WhatsApp 询价')} ↗
+                  </a>
                   <button
                     type="button"
                     className="btn btn-ghost-dark"
@@ -1058,26 +1085,56 @@ export function ProductDetail({ product: p, staticLang }) {
 
           <CompatibilityNotice lang={lang} />
 
-          <section className="detail-cta">
-            <div>
-              <p className="eyebrow">COOLMEIKE · {p.model}</p>
-              <h2>{l('Confirm operating conditions with our engineering team.', '与工程销售团队确认工况与报价。')}</h2>
-            </div>
-            <div className="detail-cta-actions">
-              <button
-                type="button"
-                className="btn btn-secondary"
-                onClick={handleDatasheetDownload}
-                disabled={downloading}
-              >
-                <Download size={16} />
-                {l('Download Datasheet', '下载规格书')}
-              </button>
-              <a className="btn" href={quote}>
-                {l('Request a Quote', '联系询价')}
-                <ArrowUpRight size={17} />
+          <section className="related-models" aria-labelledby="related-models-title">
+            <div className="related-head">
+              <div>
+                <p className="eyebrow">03 / {l('RELATED MODELS', '相邻型号推荐')}</p>
+                <h2 id="related-models-title">{l('Compare nearby capacities', '对比相近匹数型号')}</h2>
+              </div>
+              <a className="quiet-link" href={asset('#products')}>
+                {l('View all 7 models', '查看全部 7 款')} →
               </a>
             </div>
+            <div className="related-grid">
+              {related.map((rel) => (
+                <a className="related-card" key={rel.slug} href={detailUrl(rel)}>
+                  <span className="eyebrow">
+                    COOLMEIKE · {rel.cylinders} {l('CYL', '缸')}
+                  </span>
+                  <h3>{rel.model}</h3>
+                  <p>
+                    {nominalPowerText(rel)} · {rel.displacementM3H} m³/h · {rel.netWeightKg} kg
+                  </p>
+                  <span className="related-link">
+                    {l('View specs', '查看参数')} <ArrowUpRight size={14} />
+                  </span>
+                </a>
+              ))}
+            </div>
+          </section>
+
+          <section id="product-inquiry" className="detail-inquiry-section">
+            <div className="detail-cta">
+              <div>
+                <p className="eyebrow">COOLMEIKE · {p.model}</p>
+                <h2>{l('Confirm operating conditions with our engineering team.', '与工程销售团队确认工况与报价。')}</h2>
+              </div>
+              <div className="detail-cta-actions">
+                <a className="btn btn-whatsapp" href={whatsappUrl} target="_blank" rel="noopener noreferrer">
+                  {l('Chat on WhatsApp', 'WhatsApp 询价')} ↗
+                </a>
+                <button
+                  type="button"
+                  className="btn btn-secondary"
+                  onClick={handleDatasheetDownload}
+                  disabled={downloading}
+                >
+                  <Download size={16} />
+                  {l('Download Datasheet', '下载规格书')}
+                </button>
+              </div>
+            </div>
+            <InquirySummary lang={lang} defaultModel={p.model} />
           </section>
         </div>
       </main>

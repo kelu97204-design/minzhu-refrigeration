@@ -6,7 +6,37 @@ const inquiryOrigin = inquiryConfig.workerOrigin;
 if (inquiryOrigin && !/^https:\/\/[a-z0-9-]+\.[a-z0-9-]+\.workers\.dev$/.test(inquiryOrigin)) {
   throw new Error("inquiry-config.json must use an HTTPS Workers origin without a path.");
 }
-const connectSources = ["'self'", inquiryOrigin].filter(Boolean).join(" ");
+
+const scriptSources = [
+  "'self'",
+  "https://www.googletagmanager.com",
+  "https://www.googleadservices.com",
+  "https://www.clarity.ms",
+].join(" ");
+
+const imgSources = [
+  "'self'",
+  "data:",
+  "blob:",
+  "https://www.google-analytics.com",
+  "https://www.googletagmanager.com",
+  "https://googleads.g.doubleclick.net",
+  "https://www.googleadservices.com",
+  "https://*.clarity.ms",
+].join(" ");
+
+const connectSources = [
+  "'self'",
+  inquiryOrigin,
+  "https://www.google-analytics.com",
+  "https://analytics.google.com",
+  "https://www.googletagmanager.com",
+  "https://googleads.g.doubleclick.net",
+  "https://www.clarity.ms",
+  "https://*.clarity.ms",
+]
+  .filter(Boolean)
+  .join(" ");
 
 export default defineConfig({
   base: process.env.VITE_BASE_PATH || "/",
@@ -33,7 +63,7 @@ export default defineConfig({
     // frame-ancestors and nosniff require real headers and must not go here.
     transformIndexHtml() {
       return [
-        { tag: 'meta', attrs: { 'http-equiv': 'Content-Security-Policy', content: `default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; media-src 'self' blob:; connect-src ${connectSources}; worker-src 'self' blob:; object-src 'none'; base-uri 'none'; form-action 'none'` }, injectTo: 'head-prepend' },
+        { tag: 'meta', attrs: { 'http-equiv': 'Content-Security-Policy', content: `default-src 'self'; script-src ${scriptSources}; style-src 'self' 'unsafe-inline'; img-src ${imgSources}; font-src 'self'; media-src 'self' blob:; connect-src ${connectSources}; worker-src 'self' blob:; object-src 'none'; base-uri 'none'; form-action 'none'` }, injectTo: 'head-prepend' },
         { tag: 'meta', attrs: { name: 'referrer', content: 'strict-origin-when-cross-origin' }, injectTo: 'head-prepend' },
       ];
     },

@@ -31,7 +31,7 @@ export async function submitInquiry(formData) {
   } catch {
     throw new ApiError(
       'BACKEND_UNAVAILABLE',
-      'Direct upload service is currently offline. Use WhatsApp or Email below to send your inquiry.',
+      'Unable to reach the inquiry server right now. Please use WhatsApp or Email below to send your inquiry.',
     );
   }
 
@@ -39,7 +39,7 @@ export async function submitInquiry(formData) {
   if (!contentType.includes('application/json')) {
     throw new ApiError(
       'BACKEND_UNAVAILABLE',
-      'Direct upload endpoint is not active on this host yet.',
+      'Unable to reach the inquiry server right now. Please use WhatsApp or Email below to send your inquiry.',
     );
   }
 

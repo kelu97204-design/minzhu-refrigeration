@@ -35,7 +35,9 @@ export function App() {
   const [copied, setCopied] = useState(false);
   const [realistic, setRealistic] = useState(true);
   const [inquiryContext, setInquiryContext] = useState(null);
-  const [follow, setFollow] = useState(() => !window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+  const [follow, setFollow] = useState(
+    () => typeof window === 'undefined' || !window.matchMedia('(prefers-reduced-motion: reduce)').matches,
+  );
   const [shotRequest, setShotRequest] = useState(0);
   const [active, setActive] = useState('top');
   const modal = useRef(null);
