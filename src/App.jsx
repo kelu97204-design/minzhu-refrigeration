@@ -48,6 +48,12 @@ export function App() {
     document.getElementById('contact')?.scrollIntoView({ behavior: 'smooth' });
   }
 
+  function selectProductModel(model) {
+    setInterest(null);
+    setInquiryContext({ model });
+    document.getElementById('contact')?.scrollIntoView({ behavior: 'smooth' });
+  }
+
   useEffect(() => {
     document.documentElement.lang = lang === 'zh' ? 'zh-CN' : 'en';
     document.title =
@@ -181,7 +187,7 @@ export function App() {
         <ProductHero lang={lang} />
 
         <section id="products" className="products-section">
-          <FeaturedProducts lang={lang} />
+          <FeaturedProducts lang={lang} onQuote={selectProductModel} />
           <div className="range-divider" />
           <div className="section-heading">
             <p className="eyebrow">{t.productKicker}</p>

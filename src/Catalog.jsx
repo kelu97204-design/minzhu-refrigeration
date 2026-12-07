@@ -122,7 +122,7 @@ export function CompatibilityNotice({ lang = 'en' }) {
   );
 }
 
-export function ProductCard({ product: p, lang }) {
+export function ProductCard({ product: p, lang, onQuote }) {
   const [downloading, setDownloading] = useState(false);
 
   async function handleDownload() {
@@ -177,7 +177,16 @@ export function ProductCard({ product: p, lang }) {
             <Download size={14} />
             {downloading ? choose(lang, 'Saved', '已下载') : choose(lang, 'Spec', '规格书')}
           </button>
-          <a className="action-primary" href={asset(`?model=${encodeURIComponent(p.model)}#contact`)}>
+          <a
+            className="action-primary"
+            href="#contact"
+            onClick={(e) => {
+              if (onQuote) {
+                e.preventDefault();
+                onQuote(p.model);
+              }
+            }}
+          >
             {choose(lang, 'Quote', '询价')}
             <ArrowRight size={14} />
           </a>
@@ -255,7 +264,7 @@ export function CompareModels({ lang }) {
   );
 }
 
-export function FeaturedProducts({ lang }) {
+export function FeaturedProducts({ lang, onQuote }) {
   const [cylinders, setCylinders] = useState(0);
   const [query, setQuery] = useState('');
   const matches = popularProducts.filter(
@@ -329,7 +338,7 @@ export function FeaturedProducts({ lang }) {
 
       <div className="catalog-grid">
         {matches.map((p) => (
-          <ProductCard key={p.model} product={p} lang={lang} />
+          <ProductCard key={p.model} product={p} lang={lang} onQuote={onQuote} />
         ))}
       </div>
 
@@ -422,7 +431,14 @@ export function InquirySummary({ lang, context, defaultModel = '' }) {
   const fileInputRef = useRef(null);
 
   useEffect(() => {
-    if (context?.text) {
+    if (context?.model && popularProducts.some((p) => p.model === context.model)) {
+      setMode('quote');
+      setModel(context.model);
+      setCustomModel('');
+      setCopied(false);
+      setSubmitResult(null);
+      setFormError('');
+    } else if (context?.text) {
       setModel('other');
       setCustomModel(context.text);
       setCopied(false);

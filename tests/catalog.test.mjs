@@ -71,6 +71,7 @@ test('seven static pages have distinct SEO and readable source HTML', async () =
 test('homepage and product pages include P0 SEO, structured data, analytics CSP, and conversion CTAs', async () => {
   const homeHtml = await readFile('dist/client/index.html', 'utf8');
   assert.match(homeHtml, /<h1[^>]*>Semi-Hermetic/);
+  assert.ok(!homeHtml.includes('?model='), 'homepage must not emit crawlable ?model= query links');
   assert.equal((homeHtml.match(/rel="canonical"/g) || []).length, 1);
   assert.ok(homeHtml.includes('<link rel="canonical" href="https://coolmeike.com/" />'));
   assert.ok(homeHtml.includes('property="og:title"'));
@@ -88,6 +89,7 @@ test('homepage and product pages include P0 SEO, structured data, analytics CSP,
     const expectedCanonical = `https://coolmeike.com/products/${p.slug}/`;
     assert.equal((html.match(/rel="canonical"/g) || []).length, 1);
     assert.ok(html.includes(`<link rel="canonical" href="${expectedCanonical}" />`));
+    assert.ok(!html.includes('?model='), `${p.slug} must not emit crawlable ?model= query links`);
     assert.ok(html.includes('property="og:title"'));
     assert.ok(html.includes('property="og:image"'));
     assert.ok(html.includes('https://wa.me/8619557964334?text='));
