@@ -13,6 +13,7 @@ import {
 } from 'lucide-react';
 import { BrandMark } from './BrandMark.jsx';
 import { asset } from './assets.js';
+import { trackEvent } from './analytics.js';
 import { ApiError, downloadCatalogCsv, downloadProductDatasheet, submitInquiry } from './api.js';
 import {
   nominalPowerText,
@@ -129,6 +130,7 @@ export function ProductCard({ product: p, lang, onQuote }) {
     setDownloading(true);
     try {
       await downloadProductDatasheet(p, lang);
+      trackEvent('datasheet_download', { model: p.model, format: 'datasheet' });
     } finally {
       setTimeout(() => setDownloading(false), 600);
     }
@@ -213,7 +215,10 @@ export function CompareModels({ lang }) {
         <button
           type="button"
           className="btn btn-secondary btn-sm"
-          onClick={() => downloadCatalogCsv(popularProducts, lang)}
+          onClick={() => {
+            downloadCatalogCsv(popularProducts, lang);
+            trackEvent('datasheet_download', { model: 'All models', format: 'csv' });
+          }}
         >
           <FileSpreadsheet size={15} />
           {choose(lang, 'Download CSV Matrix', '下载参数总表 (CSV)')}
@@ -285,7 +290,10 @@ export function FeaturedProducts({ lang, onQuote }) {
           <button
             type="button"
             className="btn btn-secondary btn-sm"
-            onClick={() => downloadCatalogCsv(popularProducts, lang)}
+            onClick={() => {
+              downloadCatalogCsv(popularProducts, lang);
+              trackEvent('datasheet_download', { model: 'All models', format: 'csv' });
+            }}
           >
             <FileSpreadsheet size={15} />
             {choose(lang, 'Download Spec Table (CSV)', '下载全系参数表 (CSV)')}
@@ -586,6 +594,7 @@ export function InquirySummary({ lang, context, defaultModel = '' }) {
     setSubmitting(true);
     try {
       const result = await submitInquiry(fd);
+      trackEvent('inquiry_submit', { mode, model: selectedModel || 'Please advise' });
       setSubmitResult(result);
     } catch (err) {
       if (err instanceof ApiError && err.code === 'BACKEND_UNAVAILABLE') {
@@ -873,7 +882,13 @@ export function InquirySummary({ lang, context, defaultModel = '' }) {
       </div>
 
       <div className="inquiry-channels">
-        <a className="btn btn-secondary btn-sm" href={whatsappUrl} target="_blank" rel="noopener noreferrer">
+        <a
+          className="btn btn-secondary btn-sm"
+          href={whatsappUrl}
+          target="_blank"
+          rel="noopener noreferrer"
+          onClick={() => trackEvent('whatsapp_click', { model: selectedModel || 'Please advise', location: 'inquiry_summary' })}
+        >
           {choose(lang, 'Chat on WhatsApp', 'WhatsApp 咨询')} ↗
         </a>
         <a className="btn btn-secondary btn-sm" href={mailtoUrl}>
@@ -932,6 +947,7 @@ export function ProductDetail({ product: p, staticLang }) {
     setDownloading(true);
     try {
       await downloadProductDatasheet(p, lang);
+      trackEvent('datasheet_download', { model: p.model, format: 'datasheet' });
     } finally {
       setTimeout(() => setDownloading(false), 600);
     }
@@ -1029,7 +1045,13 @@ export function ProductDetail({ product: p, staticLang }) {
                     {l('Request a Quote', '获取报价')}
                     <ArrowUpRight size={17} />
                   </a>
-                  <a className="btn btn-whatsapp" href={whatsappUrl} target="_blank" rel="noopener noreferrer">
+                  <a
+                    className="btn btn-whatsapp"
+                    href={whatsappUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    onClick={() => trackEvent('whatsapp_click', { model: p.model, location: 'product_detail_hero' })}
+                  >
                     {l('Chat on WhatsApp', 'WhatsApp 询价')} ↗
                   </a>
                   <button
@@ -1136,7 +1158,13 @@ export function ProductDetail({ product: p, staticLang }) {
                 <h2>{l('Confirm operating conditions with our engineering team.', '与工程销售团队确认工况与报价。')}</h2>
               </div>
               <div className="detail-cta-actions">
-                <a className="btn btn-whatsapp" href={whatsappUrl} target="_blank" rel="noopener noreferrer">
+                <a
+                  className="btn btn-whatsapp"
+                  href={whatsappUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  onClick={() => trackEvent('whatsapp_click', { model: p.model, location: 'product_detail_bottom_cta' })}
+                >
                   {l('Chat on WhatsApp', 'WhatsApp 询价')} ↗
                 </a>
                 <button

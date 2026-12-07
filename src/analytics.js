@@ -31,3 +31,15 @@ export function initAnalytics() {
     document.head.appendChild(script);
   }
 }
+
+export function trackEvent(eventName, params = {}) {
+  if (typeof window === 'undefined') return;
+
+  if (typeof window.gtag === 'function') {
+    window.gtag('event', eventName, params);
+  }
+
+  if (typeof window.clarity === 'function') {
+    window.clarity('event', eventName);
+  }
+}

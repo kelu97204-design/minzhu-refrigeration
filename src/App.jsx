@@ -16,6 +16,7 @@ import { BrandMark } from './BrandMark.jsx';
 import { RealisticCooling } from './RealisticCooling.jsx';
 import { FeaturedProducts, InquirySummary, initialLanguage } from './Catalog.jsx';
 import { asset } from './assets.js';
+import { trackEvent } from './analytics.js';
 import { HeroGallery } from './HeroGallery.jsx';
 import { ContactAbout } from './ContactAbout.jsx';
 import { copy, products } from './content.js';
@@ -513,7 +514,12 @@ export function App() {
               <p>
                 <span>
                   WhatsApp:{' '}
-                  <a href="https://wa.me/8619557964334" target="_blank" rel="noopener noreferrer">
+                  <a
+                    href="https://wa.me/8619557964334"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    onClick={() => trackEvent('whatsapp_click', { model: 'Please advise', location: 'contact_details' })}
+                  >
                     +86 195 5796 4334 ↗
                   </a>
                 </span>

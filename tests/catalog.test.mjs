@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { readFile } from 'node:fs/promises';
+import { readdir, readFile } from 'node:fs/promises';
 import { popularProducts, productSeo } from '../src/products.js';
 
 // Independently transcribed from factory task and catalogue pp.19–22.
@@ -78,6 +78,16 @@ test('homepage and product pages include P0 SEO, structured data, analytics CSP,
   assert.ok(homeHtml.includes('property="og:image" content="https://coolmeike.com/assets/hero/factory.png"'));
   assert.ok(homeHtml.includes('https://www.googletagmanager.com'));
   assert.ok(homeHtml.includes('https://www.clarity.ms'));
+
+  const assetsDir = 'dist/client/assets';
+  const assets = await readdir(assetsDir, { withFileTypes: true });
+  const scripts = await Promise.all(
+    assets.filter((entry) => entry.isFile() && entry.name.endsWith('.js'))
+      .map((entry) => readFile(`${assetsDir}/${entry.name}`, 'utf8')),
+  );
+  for (const value of ['G-ZE44Q7WZMT', 'whatsapp_click', 'datasheet_download', 'inquiry_submit']) {
+    assert.ok(scripts.some((script) => script.includes(value)), `Built client JavaScript is missing ${value}`);
+  }
 
   const homeLdMatch = homeHtml.match(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/);
   assert.ok(homeLdMatch, 'homepage JSON-LD missing');

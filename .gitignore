@@ -4,6 +4,7 @@ dist/
 .npmrc
 .env
 .env.*
+!.env.production
 *.log
 qa/
 model-source/
