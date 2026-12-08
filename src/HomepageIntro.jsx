@@ -19,17 +19,17 @@ export function ProductHero({ lang }) {
           </h1>
           <p className="product-hero-description">
             {l(
-              'Independently manufactured semi-hermetic compressors (5–40 HP), condensing units, and heat-exchange components for cold storage and commercial refrigeration.',
-              '自主制造 5–40 HP 半封闭制冷压缩机、冷凝机组及换热配套部件，适用于冷库储藏与商业制冷系统。',
+              'Independently manufactured semi-hermetic reciprocating & screw compressors (2–180 HP), condensing units, and heat-exchange equipment from our 34-year Yuhuan factory.',
+              '玉环 34 年自主工厂直造：2–180 HP 半封闭活塞/螺杆压缩机、深冷双级机、风冷冷凝机组及两器配套。',
             )}
           </p>
           <div className="hero-actions">
             <a className="btn" href="#products">
-              {l('Explore 7 Models', '浏览 7 款主推型号')}
+              {l('Explore 7 Flagships', '7 款主推型号')}
               <ArrowRight size={17} />
             </a>
-            <a className="btn btn-ghost-dark" href="#contact">
-              {l('Upload Nameplate / Inquiry', '上传铭牌 / 获取报价')}
+            <a className="btn btn-ghost-dark" href="#full-catalog">
+              {l('Full 71-Model Schedule', '全厂 71 款目录')}
               <ArrowUpRight size={17} />
             </a>
           </div>
@@ -42,15 +42,15 @@ export function ProductHero({ lang }) {
           <div className="hero-spec-strip">
             <div>
               <span>{l('Power Range', '功率范围')}</span>
-              <strong>5 – 40 HP</strong>
+              <strong>2 – 180 HP</strong>
             </div>
             <div>
               <span>{l('Displacement', '排气量范围')}</span>
-              <strong>26.8 – 151.6 m³/h</strong>
+              <strong>13.4 – 646 m³/h</strong>
             </div>
             <div>
-              <span>{l('Configuration', '气缸结构')}</span>
-              <strong>{l('4 & 6 Cylinders', '4 缸 / 6 缸')}</strong>
+              <span>{l('Series Scope', '产品结构')}</span>
+              <strong>{l('Recip · Two-Stage · Screw', '单级 · 双级 · 螺杆')}</strong>
             </div>
             <div>
               <span>{l('Power Supply', '标准电源')}</span>
@@ -64,14 +64,19 @@ export function ProductHero({ lang }) {
             <span className="hero-visual-code">
               {series === 'four'
                 ? l('SERIES 04 · 5–20 HP', '四缸系列 · 5–20 HP')
-                : l('SERIES 06 · 30–40 HP', '六缸系列 · 30–40 HP')}
+                : series === 'six'
+                  ? l('SERIES 06 · 30–50 HP', '六缸系列 · 30–50 HP')
+                  : l('SCREW · 20–180 HP', '螺杆系列 · 20–180 HP')}
             </span>
             <div className="hero-series" role="group" aria-label={l('Compressor series', '压缩机系列')}>
               <button aria-pressed={series === 'four'} onClick={() => setSeries('four')}>
-                {l('4-Cylinder', '四缸系列')}
+                {l('4-Cylinder', '四缸')}
               </button>
               <button aria-pressed={series === 'six'} onClick={() => setSeries('six')}>
-                {l('6-Cylinder', '六缸系列')}
+                {l('6-Cylinder', '六缸')}
+              </button>
+              <button aria-pressed={series === 'screw'} onClick={() => setSeries('screw')}>
+                {l('Screw 20–180HP', '螺杆')}
               </button>
             </div>
           </div>
@@ -79,12 +84,20 @@ export function ProductHero({ lang }) {
           <div className="hero-equipment">
             <img
               key={series}
-              src={asset(`assets/hero/${series}-cylinder.png`)}
-              width={series === 'four' ? 505 : 564}
-              height={series === 'four' ? 335 : 371}
+              src={
+                series === 'screw'
+                  ? asset('assets/series/screw-hero.webp')
+                  : asset(`assets/hero/${series}-cylinder.png`)
+              }
+              width={series === 'four' ? 505 : series === 'six' ? 564 : 738}
+              height={series === 'four' ? 335 : series === 'six' ? 371 : 470}
               alt={l(
-                `${series === 'four' ? 'Four' : 'Six'}-cylinder compressor series photograph`,
-                `${series === 'four' ? '四' : '六'}缸压缩机系列实拍`,
+                series === 'screw'
+                  ? 'Semi-hermetic screw compressor series photograph'
+                  : `${series === 'four' ? 'Four' : 'Six'}-cylinder compressor series photograph`,
+                series === 'screw'
+                  ? '半封闭螺杆压缩机系列实拍'
+                  : `${series === 'four' ? '四' : '六'}缸压缩机系列实拍`,
               )}
               fetchPriority="high"
             />
@@ -95,16 +108,18 @@ export function ProductHero({ lang }) {
               <strong>
                 {series === 'four'
                   ? l('4DC · 4TCS · 4PCS · 4G Series', '4DC · 4TCS · 4PCS · 4G 四缸系列')
-                  : l('6G · 6F High-Capacity Series', '6G · 6F 大排量六缸系列')}
+                  : series === 'six'
+                    ? l('6G · 6F · 6SHH High-Capacity Series', '6G · 6F · 6SHH 大排量六缸系列')
+                    : l('HSN · HSK Semi-Hermetic Screw (20–180 HP)', 'HSN · HSK 半封闭螺杆系列 (20–180 HP)')}
               </strong>
               <span>
                 {l(
-                  'Factory series photograph · Configuration varies by model',
-                  '工厂系列实拍 · 具体配置以型号为准',
+                  'Factory catalogue photograph · Configuration varies by model',
+                  '工厂样本实拍 · 具体配置以型号为准',
                 )}
               </span>
             </div>
-            <a href="#products" aria-label={l('Explore compressor models', '浏览压缩机型号')}>
+            <a href="#full-catalog" aria-label={l('Explore full compressor catalogue', '浏览完整型号库')}>
               <ArrowDown size={18} />
             </a>
           </div>

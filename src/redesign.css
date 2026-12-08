@@ -142,3 +142,52 @@ footer .brand-emblem img{width:560px;left:-436.667px;top:-78.333px}
 @media(prefers-reduced-motion:reduce){.hero-equipment img{animation:none}}
 
 .inquiry-summary>select{margin-bottom:16px;margin-top:-8px}
+
+
+/* Full Factory Catalog, Equipment Matrix, Engineering Specs & Credentials */
+.full-catalog-block{margin-top:42px}
+.full-catalog-toolbar{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:16px;padding-bottom:16px;border-bottom:1px solid var(--line)}
+.full-catalog-toolbar .model-filters{flex-wrap:wrap}
+.full-catalog-toolbar .model-search{gap:8px}
+.subseries-pills{display:flex;flex-wrap:wrap;gap:8px;margin:16px 0 18px}
+.subseries-pills button{font-size:12px;padding:7px 14px;border:1px solid #cbd5d9;border-radius:999px;background:#fff;color:#334155;cursor:pointer;transition:all .15s}
+.subseries-pills button:hover{border-color:var(--blue);color:var(--blue)}
+.subseries-pills button.active{background:#0f2942;border-color:#0f2942;color:#fff}
+.table-quote-btn{display:inline-flex;align-items:center;gap:5px;padding:6px 11px;font-size:12px;font-weight:500;color:#fff;background:var(--blue);border-radius:4px;cursor:pointer;white-space:nowrap}
+.table-quote-btn:hover{background:#05658e}
+.table-footnote{font-size:11px;color:var(--muted);margin-top:10px;line-height:1.6}
+
+.equipment-block{margin-top:46px}
+.equipment-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px;margin-top:24px}
+.equipment-card{display:flex;flex-direction:column;justify-content:space-between;border:1px solid #e1e6e9;border-radius:8px;background:#fff;overflow:hidden;transition:border-color .2s}
+.equipment-card:hover{border-color:#86aebe}
+.equipment-media{position:relative;height:230px;background:#f3f5f5;display:flex;align-items:center;justify-content:center;padding:20px;border-bottom:1px solid #e1e6e9}
+.equipment-media img{max-height:190px;width:auto;max-width:100%;object-fit:contain;mix-blend-mode:multiply}
+.equipment-badge{position:absolute;left:16px;top:14px;font:10px var(--mono);font-weight:600;letter-spacing:1px;padding:4px 8px;border-radius:3px;background:#19282f;color:#fff}
+.equipment-body{padding:22px;display:flex;flex-direction:column;flex:1}
+.equipment-body h3{font-size:19px;font-weight:600;line-height:1.25;margin:0}
+.equipment-specs{font:12px var(--mono);color:var(--blue);margin:10px 0 8px}
+.equipment-desc{font-size:13.5px;color:var(--muted);line-height:1.7;margin-bottom:18px;flex:1}
+.equipment-cta{display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:11px 16px;border-radius:4px;border:1px solid #c8d2d8;background:#f8fafb;color:#19282f;font-size:12.5px;font-weight:500;cursor:pointer;transition:all .15s}
+.equipment-cta:hover{background:#19282f;border-color:#19282f;color:#fff}
+
+.engineering-section{padding:86px 32px 0}
+.engineering-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px;margin-top:32px}
+.engineering-card{border:1px solid var(--line);border-radius:8px;padding:24px;background:#f7fafb}
+.engineering-card-head{display:flex;align-items:center;justify-content:space-between;color:var(--blue);margin-bottom:12px}
+.engineering-card h3{font-size:18px;font-weight:600;margin:0 0 14px;color:#19282f}
+.engineering-card ul{margin:0;padding-left:18px;display:grid;gap:9px;font-size:13px;line-height:1.65;color:#415058}
+
+.credential-badges{display:flex;flex-wrap:wrap;gap:8px;margin-top:20px}
+.credential-badges span{font-size:11px;font-weight:500;padding:6px 11px;border:1px solid #cbd5d9;border-radius:4px;background:#f3f6f7;color:#1d343f}
+
+@media(max-width:960px){
+ .equipment-grid{grid-template-columns:1fr}
+ .engineering-grid{grid-template-columns:1fr;margin-top:24px}
+}
+@media(max-width:700px){
+ .engineering-section{padding:56px 0 0}
+ .full-catalog-toolbar{display:grid;gap:12px}
+ .full-catalog-toolbar .model-search input{width:100%}
+ .equipment-media{height:190px}
+}

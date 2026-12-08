@@ -2,6 +2,12 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readdir, readFile } from 'node:fs/promises';
 import { popularProducts, productSeo } from '../src/products.js';
+import {
+  bitzerCompatibleSeries,
+  screwSeries,
+  series4S6S,
+  twoStageSeries,
+} from '../src/fullCatalog.js';
 
 // Independently transcribed from factory task and catalogue pp.19–22.
 const expected = [
@@ -116,4 +122,28 @@ test('homepage and product pages include P0 SEO, structured data, analytics CSP,
     assert.equal(ld[0].sku, p.model);
     assert.equal(ld[1]['@type'], 'BreadcrumbList');
   }
+});
+
+test('full 71-model PPT catalog, cropped series assets, and removed cycle gimmick verify cleanly', async () => {
+  assert.equal(bitzerCompatibleSeries.length, 31);
+  assert.equal(twoStageSeries.length, 8);
+  assert.equal(series4S6S.length, 10);
+  assert.equal(screwSeries.length, 22);
+
+  for (const name of [
+    'two-stage.webp',
+    'screw-series.webp',
+    'screw-hero.webp',
+    'condensing-units.webp',
+    'heat-exchangers.webp',
+  ]) {
+    const buf = await readFile(`public/assets/series/${name}`);
+    assert.ok(buf.byteLength > 2000, `Missing or tiny asset: ${name}`);
+  }
+
+  const homeHtml = await readFile('dist/client/index.html', 'utf8');
+  assert.ok(!homeHtml.includes('id="cooling-cycle"'), 'Homepage must not include removed #cooling-cycle');
+  assert.ok(homeHtml.includes('id="full-catalog"'));
+  assert.ok(homeHtml.includes('id="equipment"'));
+  assert.ok(homeHtml.includes('id="engineering"'));
 });

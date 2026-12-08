@@ -1,57 +1,36 @@
-import React, { useState, useEffect, useRef, lazy, Suspense } from 'react';
-import {
-  ArrowUpRight,
-  ArrowRight,
-  Menu,
-  X,
-  Phone,
-  Copy,
-  Check,
-  MapPin,
-  Pause,
-  Play,
-} from 'lucide-react';
+import React, { useState, useEffect } from 'react';
+import { ArrowUpRight, Menu, X, Phone, Copy, Check, MapPin } from 'lucide-react';
 import { ProductHero, ApplicationGuide } from './HomepageIntro.jsx';
 import { BrandMark } from './BrandMark.jsx';
-import { RealisticCooling } from './RealisticCooling.jsx';
 import { FeaturedProducts, InquirySummary, initialLanguage } from './Catalog.jsx';
-import { asset } from './assets.js';
+import { FullCatalogExplorer } from './FullCatalogExplorer.jsx';
+import { SystemEquipmentSection } from './SystemEquipmentSection.jsx';
+import { EngineeringGuideSection } from './EngineeringGuideSection.jsx';
 import { trackEvent } from './analytics.js';
 import { HeroGallery } from './HeroGallery.jsx';
 import { ContactAbout } from './ContactAbout.jsx';
-import { copy, products } from './content.js';
-
-const SystemScene = lazy(() => import('./Scenes.jsx').then((m) => ({ default: m.SystemScene })));
+import { copy } from './content.js';
 
 export function App() {
   const [lang, setLang] = useState(initialLanguage);
   const t = copy[lang];
-  const [application, setApplication] = useState(0);
-  const [running, setRunning] = useState(true);
-  const [step, setStep] = useState(0);
-  const [filter, setFilter] = useState(-1);
-  const [detail, setDetail] = useState(null);
-  const [interest, setInterest] = useState(null);
   const [menu, setMenu] = useState(false);
   const [copied, setCopied] = useState(false);
-  const [realistic, setRealistic] = useState(true);
   const [inquiryContext, setInquiryContext] = useState(null);
-  const [follow, setFollow] = useState(
-    () => typeof window === 'undefined' || !window.matchMedia('(prefers-reduced-motion: reduce)').matches,
-  );
-  const [shotRequest, setShotRequest] = useState(0);
   const [active, setActive] = useState('top');
-  const modal = useRef(null);
-  const lastFocus = useRef(null);
 
   function selectApplication(value) {
-    setInquiryContext({ text: value });
+    setInquiryContext({ text: value, mode: 'replacement' });
     document.getElementById('contact')?.scrollIntoView({ behavior: 'smooth' });
   }
 
   function selectProductModel(model) {
-    setInterest(null);
-    setInquiryContext({ model });
+    setInquiryContext({ model, mode: 'quote' });
+    document.getElementById('contact')?.scrollIntoView({ behavior: 'smooth' });
+  }
+
+  function selectCatalogQuote(label) {
+    setInquiryContext({ text: label, mode: 'quote' });
     document.getElementById('contact')?.scrollIntoView({ behavior: 'smooth' });
   }
 
@@ -64,29 +43,12 @@ export function App() {
   }, [lang]);
 
   useEffect(() => {
-    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
-      setRunning(false);
-    }
-  }, []);
-
-  useEffect(() => {
-    if (detail !== null) {
-      lastFocus.current = document.activeElement;
-      modal.current?.showModal();
-    } else if (modal.current?.open) {
-      modal.current.close();
-      lastFocus.current?.focus();
-    }
-  }, [detail]);
-
-  useEffect(() => {
     let frame = 0;
     const update = () => {
       frame = 0;
       const sections = [...document.querySelectorAll('main > section[id]')];
       const current = sections.filter((s) => s.getBoundingClientRect().top <= 150).at(-1);
-      const id = current?.id || 'top';
-      setActive(id === 'cooling-cycle' ? 'applications' : id);
+      setActive(current?.id || 'top');
     };
     const schedule = () => {
       if (!frame) frame = requestAnimationFrame(update);
@@ -101,13 +63,6 @@ export function App() {
     };
   }, []);
 
-  function inquire(i) {
-    setInterest(i);
-    setInquiryContext({ text: t.productNames[i] });
-    setDetail(null);
-    setTimeout(() => document.getElementById('contact')?.scrollIntoView({ behavior: 'smooth' }), 0);
-  }
-
   async function copyPhone() {
     try {
       await navigator.clipboard.writeText(lang === 'zh' ? '13905866435' : '+86 13905866435');
@@ -118,16 +73,37 @@ export function App() {
     }
   }
 
-  const nav = (id, i) => (
-    <a
-      aria-current={active === id ? 'location' : undefined}
-      href={'#' + id}
-      onClick={() => setMenu(false)}
-      className={active === id ? 'active' : ''}
-    >
-      {t.nav[i]}
-    </a>
-  );
+  const navItems =
+    lang === 'zh'
+      ? [
+          ['products', '主推系列'],
+          ['full-catalog', '71款目录'],
+          ['applications', '应用选型'],
+          ['engineering', '工程规范'],
+          ['about', '关于工厂'],
+        ]
+      : [
+          ['products', 'Products'],
+          ['full-catalog', 'Full Catalog'],
+          ['applications', 'Applications'],
+          ['engineering', 'Engineering'],
+          ['about', 'About'],
+        ];
+
+  const credentials =
+    lang === 'zh'
+      ? [
+          'ISO 9001 质量管理体系认证',
+          '全国工业产品生产许可证',
+          'AAA 级“守合同重信用”企业',
+          '浙江省科技型中小企业',
+        ]
+      : [
+          'ISO 9001 Quality Management Certified',
+          'National Industrial Product Production License',
+          'AAA Credit & Contract-Honoring Enterprise',
+          'Zhejiang Technology-Based SME',
+        ];
 
   return (
     <>
@@ -141,9 +117,16 @@ export function App() {
             <BrandMark />
           </a>
           <nav className="desktop-nav" aria-label="Main">
-            {nav('products', 0)}
-            {nav('applications', 1)}
-            {nav('about', 2)}
+            {navItems.map(([id, label]) => (
+              <a
+                key={id}
+                aria-current={active === id ? 'location' : undefined}
+                href={'#' + id}
+                className={active === id ? 'active' : ''}
+              >
+                {label}
+              </a>
+            ))}
           </nav>
           <div className="header-actions">
             <button
@@ -175,9 +158,11 @@ export function App() {
 
       {menu && (
         <nav className="mobile-nav">
-          {nav('products', 0)}
-          {nav('applications', 1)}
-          {nav('about', 2)}
+          {navItems.map(([id, label]) => (
+            <a key={id} href={'#' + id} onClick={() => setMenu(false)}>
+              {label}
+            </a>
+          ))}
           <a href="#contact" onClick={() => setMenu(false)}>
             {t.contact}
           </a>
@@ -190,239 +175,14 @@ export function App() {
         <section id="products" className="products-section">
           <FeaturedProducts lang={lang} onQuote={selectProductModel} />
           <div className="range-divider" />
-          <div className="section-heading">
-            <p className="eyebrow">{t.productKicker}</p>
-            <div className="heading-row">
-              <h2>{t.productTitle}</h2>
-              <p className="section-intro">{t.productIntro}</p>
-            </div>
-          </div>
-
-          <div className="product-toolbar">
-            <div className="filter-list">
-              {[t.all, ...t.filters].map((x, i) => (
-                <button
-                  key={i}
-                  type="button"
-                  className={filter === i - 1 ? 'active' : ''}
-                  aria-pressed={filter === i - 1}
-                  onClick={() => setFilter(i - 1)}
-                >
-                  {x}
-                </button>
-              ))}
-            </div>
-            <span className="product-count">
-              {products
-                .filter((p) => filter === -1 || filter === p.category)
-                .length.toString()
-                .padStart(2, '0')}{' '}
-              {lang === 'zh' ? '款展示产品' : 'PRODUCTS'}
-            </span>
-          </div>
-
-          <div className="product-grid">
-            {products.map((p, i) =>
-              filter !== -1 && filter !== p.category ? null : (
-                <button type="button" className="product-card" key={i} onClick={() => setDetail(i)}>
-                  <div className="product-image">
-                    <span className="product-number">0{i + 1}</span>
-                    <img src={asset('assets/' + p.img)} alt={t.productNames[i]} loading="lazy" />
-                    <span className="product-open">
-                      <ArrowUpRight size={17} />
-                    </span>
-                  </div>
-                  <div className="product-info">
-                    <span>{t.productTypes[i]}</span>
-                    <h3>{t.productNames[i]}</h3>
-                    <p>
-                      {t.detail}
-                      <ArrowRight size={14} />
-                    </p>
-                  </div>
-                </button>
-              ),
-            )}
-          </div>
+          <FullCatalogExplorer lang={lang} onQuoteModel={selectCatalogQuote} />
+          <div className="range-divider" />
+          <SystemEquipmentSection lang={lang} onQuoteItem={selectCatalogQuote} />
         </section>
 
         <ApplicationGuide lang={lang} onSelect={selectApplication} />
 
-        <section id="cooling-cycle" className="application-section">
-          <div className="section-heading">
-            <p className="eyebrow">{t.systemKicker}</p>
-            <div className="heading-row">
-              <h2>
-                {t.systemTitle[0]}
-                {t.systemTitle[1] && (
-                  <>
-                    <br />
-                    {t.systemTitle[1]}
-                  </>
-                )}
-              </h2>
-              <p className="section-intro">{t.systemIntro}</p>
-            </div>
-          </div>
-
-          <div className="system-layout">
-            <div className="system-view">
-              <div className="system-top">
-                <span>
-                  <i className={running ? 'live-dot' : 'live-dot paused'} />
-                  {running ? t.running : t.stopped}
-                </span>
-                <button
-                  type="button"
-                  className="camera-toggle film-mode"
-                  onClick={() => {
-                    setRealistic(!realistic);
-                    if (!realistic) setApplication(0);
-                  }}
-                >
-                  {realistic
-                    ? lang === 'zh'
-                      ? '蓝图交互'
-                      : 'Blueprint'
-                    : lang === 'zh'
-                      ? '写实样片'
-                      : 'Rendered film'}
-                </button>
-                {!realistic && (
-                  <button
-                    type="button"
-                    className="camera-toggle"
-                    aria-pressed={follow}
-                    onClick={() => setFollow(!follow)}
-                  >
-                    {follow
-                      ? lang === 'zh'
-                        ? '镜头跟随'
-                        : 'Follow camera'
-                      : lang === 'zh'
-                        ? '全景视角'
-                        : 'Overview'}
-                  </button>
-                )}
-                <button
-                  type="button"
-                  className="icon-button"
-                  title={running ? t.pauseSystem : t.playSystem}
-                  aria-label={running ? t.pauseSystem : t.playSystem}
-                  onClick={() => setRunning(!running)}
-                >
-                  {running ? <Pause size={16} /> : <Play size={16} />}
-                </button>
-              </div>
-
-              {realistic ? (
-                <RealisticCooling
-                  running={running}
-                  step={step}
-                  shotRequest={shotRequest}
-                  lang={lang}
-                  onStepChange={setStep}
-                  onUnavailable={() => setRealistic(false)}
-                />
-              ) : (
-                <Suspense
-                  fallback={
-                    <p className="scene-loading">
-                      {lang === 'zh' ? '加载制冷演示…' : 'Loading cooling demonstration…'}
-                    </p>
-                  }
-                >
-                  <SystemScene
-                    running={running}
-                    step={step}
-                    application={application}
-                    lang={lang}
-                    follow={follow}
-                    shotRequest={shotRequest}
-                    onStepChange={setStep}
-                  />
-                </Suspense>
-              )}
-
-              {!realistic && (
-                <div className="system-legend">
-                  <span>
-                    <i className="legend-blue" />
-                    {lang === 'zh' ? '低压侧 / 吸热' : 'LOW PRESSURE / ABSORPTION'}
-                  </span>
-                  <span>
-                    <i className="legend-orange" />
-                    {lang === 'zh' ? '高压侧 / 放热' : 'HIGH PRESSURE / RELEASE'}
-                  </span>
-                </div>
-              )}
-              <small className="system-note">{t.systemNote}</small>
-            </div>
-
-            <div className="system-explanation">
-              <div className="application-tabs" role="tablist" aria-label={lang === 'zh' ? '应用场景' : 'Applications'}>
-                {t.tabs.map((x, i) => (
-                  <button
-                    key={i}
-                    type="button"
-                    role="tab"
-                    id={'tab-' + i}
-                    aria-controls="application-panel"
-                    aria-selected={application === i}
-                    className={application === i ? 'active' : ''}
-                    onClick={() => {
-                      setApplication(i);
-                      if (i !== 0) setRealistic(false);
-                    }}
-                    onKeyDown={(e) => {
-                      if (e.key === 'ArrowRight' || e.key === 'ArrowLeft') {
-                        e.preventDefault();
-                        const n = (application + (e.key === 'ArrowRight' ? 1 : 2)) % 3;
-                        setApplication(n);
-                        if (n !== 0) setRealistic(false);
-                        document.getElementById('tab-' + n)?.focus();
-                      }
-                    }}
-                  >
-                    {x}
-                  </button>
-                ))}
-              </div>
-
-              <p id="application-panel" role="tabpanel" aria-labelledby={'tab-' + application} className="application-description">
-                {t.appDescriptions[application]}
-              </p>
-
-              <div className="flow-steps">
-                {t.flow.map((x, i) => (
-                  <button
-                    key={i}
-                    type="button"
-                    className={'flow-step ' + (step === i ? 'active' : '')}
-                    onClick={() => {
-                      setStep(i);
-                      setShotRequest((n) => n + 1);
-                      setRunning(false);
-                    }}
-                    aria-pressed={step === i}
-                  >
-                    <span className="flow-num">0{i + 1}</span>
-                    <div>
-                      <strong>{x}</strong>
-                      {step === i && <p>{t.flowDesc[i]}</p>}
-                    </div>
-                    <ArrowUpRight size={16} />
-                  </button>
-                ))}
-              </div>
-
-              <a className="text-link smaller" href="#contact">
-                {t.contact}
-                <ArrowUpRight size={16} />
-              </a>
-            </div>
-          </div>
-        </section>
+        <EngineeringGuideSection lang={lang} />
 
         <section id="about" className="about-section">
           <div className="about-panel">
@@ -435,6 +195,11 @@ export function App() {
               </h2>
               <p>{t.aboutBody}</p>
               <p>{t.aboutExtra}</p>
+              <div className="credential-badges">
+                {credentials.map((c) => (
+                  <span key={c}>{c}</span>
+                ))}
+              </div>
             </div>
 
             <div className="about-data">
@@ -455,16 +220,18 @@ export function App() {
               <HeroGallery lang={lang}>
                 {(photo) => (
                   <div className="hero-copy">
-                    <p className="hero-photo-eyebrow">{lang === 'zh' ? '工厂与产品实景' : 'INSIDE COOLMEIKE'}</p>
+                    <p className="hero-photo-eyebrow">
+                      {lang === 'zh' ? '工厂与产品实景' : 'INSIDE COOLMEIKE'}
+                    </p>
                     <h3>{lang === 'zh' ? photo.zh : photo.en}</h3>
                     <p className="hero-photo-intro">
                       {photo.kind === 'honours'
                         ? lang === 'zh'
-                          ? '荣誉与证书取自工厂历史样本，当前有效状态请向我们确认。'
+                          ? '荣誉与证书取自工厂样本实拍，当前有效状态欢迎与我们核实。'
                           : 'Honours and certificates from the factory catalogue. Please contact us to confirm current validity.'
                         : lang === 'zh'
-                          ? '来自企业样本的真实照片。'
-                          : 'Original photography from our factory catalogue.'}
+                          ? '来自玉环工厂与产品样本的真实照片。'
+                          : 'Original photography from our Yuhuan factory and catalogue.'}
                     </p>
                   </div>
                 )}
@@ -482,14 +249,6 @@ export function App() {
               {t.contactTitle[1]}
             </h2>
             <p className="contact-intro">{t.contactIntro}</p>
-            {interest !== null && (
-              <div className="interest-badge">
-                {t.interest}: {t.productNames[interest]}
-                <button type="button" aria-label={t.clear} onClick={() => setInterest(null)}>
-                  <X size={14} />
-                </button>
-              </div>
-            )}
             <InquirySummary lang={lang} context={inquiryContext} />
             <p className="contact-tip">{t.contactTip}</p>
           </div>
@@ -518,7 +277,12 @@ export function App() {
                     href="https://wa.me/8619557964334"
                     target="_blank"
                     rel="noopener noreferrer"
-                    onClick={() => trackEvent('whatsapp_click', { model: 'Please advise', location: 'contact_details' })}
+                    onClick={() =>
+                      trackEvent('whatsapp_click', {
+                        model: 'Please advise',
+                        location: 'contact_details',
+                      })
+                    }
                   >
                     +86 195 5796 4334 ↗
                   </a>
@@ -567,43 +331,6 @@ export function App() {
           </div>
         </div>
       </footer>
-
-      <dialog
-        ref={modal}
-        className="product-dialog"
-        aria-modal="true"
-        onCancel={() => setDetail(null)}
-        onClick={(e) => {
-          if (e.target === modal.current) setDetail(null);
-        }}
-      >
-        {detail !== null && (
-          <>
-            <button
-              type="button"
-              className="dialog-close icon-button"
-              aria-label={t.close}
-              onClick={() => setDetail(null)}
-            >
-              <X size={18} />
-            </button>
-            <div className="dialog-image">
-              <img src={asset('assets/' + products[detail].img)} alt={t.productNames[detail]} />
-              <span>{t.sourcePhoto}</span>
-            </div>
-            <div className="dialog-copy">
-              <p className="eyebrow">{t.productTypes[detail]}</p>
-              <h2>{t.productNames[detail]}</h2>
-              <p>{t.productDesc[detail]}</p>
-              <small>{t.photoNote}</small>
-              <button type="button" className="contact-pill" onClick={() => inquire(detail)}>
-                {t.askProduct}
-                <ArrowUpRight size={16} />
-              </button>
-            </div>
-          </>
-        )}
-      </dialog>
     </>
   );
 }

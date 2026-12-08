@@ -447,6 +447,7 @@ export function InquirySummary({ lang, context, defaultModel = '' }) {
       setSubmitResult(null);
       setFormError('');
     } else if (context?.text) {
+      if (context.mode) setMode(context.mode);
       setModel('other');
       setCustomModel(context.text);
       setCopied(false);
