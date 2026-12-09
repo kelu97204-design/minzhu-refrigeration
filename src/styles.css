@@ -132,24 +132,19 @@ textarea:focus-visible,
   color: var(--accent);
 }
 
-/* Original catalogue emblem, displayed through a crop window without redrawing. */
+/* Original COOLMEIKE trademark extracted with transparent background. */
 .brand-emblem {
-  display: block;
-  position: relative;
-  overflow: hidden;
-  width: 95px;
-  height: 66px;
+  display: inline-flex;
+  align-items: center;
+  height: 52px;
   flex-shrink: 0;
 }
 
 .brand-emblem img {
-  position: absolute;
-  width: 672px;
-  max-width: none;
-  height: auto;
-  left: -524px;
-  top: -94px;
   display: block;
+  height: 100%;
+  width: auto;
+  object-fit: contain;
 }
 
 /* Header */
@@ -178,10 +173,6 @@ textarea:focus-visible,
   align-items: center;
   gap: 12px;
   flex-shrink: 0;
-}
-
-.header .brand-emblem {
-  mix-blend-mode: multiply;
 }
 
 .desktop-nav {
@@ -2356,22 +2347,25 @@ footer {
 }
 
 .footer-brand-plate {
-  background: #ffffff;
-  padding: 6px 10px;
-  border-radius: var(--radius-sm);
+  background: transparent;
+  padding: 0;
+  border-radius: 0;
   display: inline-flex;
   align-items: center;
 }
 
 footer .brand-emblem {
-  width: 79.2px;
-  height: 55px;
+  height: 48px;
+  width: auto;
 }
 
 footer .brand-emblem img {
-  width: 560px;
-  left: -436.667px;
-  top: -78.333px;
+  width: auto;
+  height: 100%;
+  position: static;
+  left: auto;
+  top: auto;
+  filter: brightness(1.18) saturate(1.08);
 }
 
 .footer-tagline {
@@ -3265,13 +3259,8 @@ footer .brand-emblem img {
     top: 68px;
   }
   .header .brand-emblem {
-    width: 79.2px;
-    height: 55px;
-  }
-  .header .brand-emblem img {
-    width: 560px;
-    left: -436.667px;
-    top: -78.333px;
+    height: 42px;
+    width: auto;
   }
   .header .contact-pill {
     display: none;
