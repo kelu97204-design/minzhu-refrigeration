@@ -1,5 +1,5 @@
-import React, { useMemo, useState } from 'react';
-import { ArrowRight, ArrowUpRight, Search } from 'lucide-react';
+import React, { useMemo, useRef, useState } from 'react';
+import { ArrowRight, ArrowUpRight, ChevronDown, ChevronUp, Search } from 'lucide-react';
 import { asset } from './assets.js';
 import {
   bitzerCompatibleSeries,
@@ -8,13 +8,18 @@ import {
   twoStageSeries,
 } from './fullCatalog.js';
 
+const DEFAULT_VISIBLE_ROWS = 8;
+
 export function FullCatalogExplorer({ lang, onQuoteModel }) {
   const [tab, setTab] = useState('bitzer');
   const [query, setQuery] = useState('');
   const [subFilter, setSubFilter] = useState('ALL');
+  const [expanded, setExpanded] = useState(false);
+  const sectionRef = useRef(null);
   const l = (en, zh) => (lang === 'zh' ? zh : en);
 
   const q = query.trim().toLowerCase();
+  const isSearching = q.length > 0;
 
   const filteredBitzer = useMemo(
     () =>
@@ -67,8 +72,49 @@ export function FullCatalogExplorer({ lang, onQuoteModel }) {
     [q],
   );
 
+  const activeRows =
+    tab === 'bitzer'
+      ? filteredBitzer
+      : tab === '4s6s'
+        ? filtered4S6S
+        : tab === 'twostage'
+          ? filteredTwoStage
+          : filteredScrew;
+
+  const visibleRows =
+    expanded || isSearching ? activeRows : activeRows.slice(0, DEFAULT_VISIBLE_ROWS);
+  const hasMore = !isSearching && activeRows.length > DEFAULT_VISIBLE_ROWS;
+  const hiddenCount = activeRows.length - DEFAULT_VISIBLE_ROWS;
+
+  const tableClassName = [
+    'table-scroll',
+    hasMore ? 'table-scroll--expandable' : '',
+    hasMore && !expanded ? 'table-scroll--collapsed' : '',
+  ]
+    .filter(Boolean)
+    .join(' ');
+
+  function handleToggleExpand() {
+    if (expanded) {
+      setExpanded(false);
+      sectionRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    } else {
+      setExpanded(true);
+    }
+  }
+
+  function renderEmptyRow(colSpan) {
+    return (
+      <tr>
+        <td colSpan={colSpan} className="table-empty-row">
+          {l('No matching models found.', '未找到匹配型号。')}
+        </td>
+      </tr>
+    );
+  }
+
   return (
-    <div id="full-catalog" className="full-catalog-block">
+    <div id="full-catalog" ref={sectionRef} className="full-catalog-block">
       <div className="catalog-heading">
         <div>
           <p className="eyebrow">02 / {l('COMPLETE FACTORY CATALOGUE', '全厂完整产品手册目录')}</p>
@@ -97,7 +143,10 @@ export function FullCatalogExplorer({ lang, onQuoteModel }) {
               role="tab"
               aria-selected={tab === key}
               aria-pressed={tab === key}
-              onClick={() => setTab(key)}
+              onClick={() => {
+                setTab(key);
+                setExpanded(false);
+              }}
             >
               {label}
             </button>
@@ -131,14 +180,17 @@ export function FullCatalogExplorer({ lang, onQuoteModel }) {
                 key={k}
                 type="button"
                 className={subFilter === k ? 'active' : ''}
-                onClick={() => setSubFilter(k)}
+                onClick={() => {
+                  setSubFilter(k);
+                  setExpanded(false);
+                }}
               >
                 {txt}
               </button>
             ))}
           </div>
 
-          <div className="table-scroll" tabIndex="0">
+          <div className={tableClassName} tabIndex="0">
             <table>
               <thead>
                 <tr>
@@ -154,35 +206,37 @@ export function FullCatalogExplorer({ lang, onQuoteModel }) {
                 </tr>
               </thead>
               <tbody>
-                {filteredBitzer.map((row) => (
-                  <tr key={row.model}>
-                    <th scope="row">
-                      {row.detailSlug ? (
-                        <a href={asset(`products/${row.detailSlug}/`)}>
-                          {row.model} <ArrowUpRight size={13} />
-                        </a>
-                      ) : (
-                        <span>{row.model}</span>
-                      )}
-                    </th>
-                    <td>{row.hpKw}</td>
-                    <td>{row.cylinders}C / Ø{row.boreMm}</td>
-                    <td>{row.disp50.toFixed(2)}</td>
-                    <td>{row.maxCurrentA}A · {row.lra}</td>
-                    <td>{row.discharge} / {row.suction}</td>
-                    <td>{row.footMm}</td>
-                    <td>{row.weightKg} kg</td>
-                    <td>
-                      <button
-                        type="button"
-                        className="table-quote-btn"
-                        onClick={() => onQuoteModel(row.model)}
-                      >
-                        {l('Quote', '询价')} <ArrowRight size={12} />
-                      </button>
-                    </td>
-                  </tr>
-                ))}
+                {visibleRows.length === 0
+                  ? renderEmptyRow(9)
+                  : visibleRows.map((row) => (
+                      <tr key={row.model}>
+                        <th scope="row">
+                          {row.detailSlug ? (
+                            <a href={asset(`products/${row.detailSlug}/`)}>
+                              {row.model} <ArrowUpRight size={13} />
+                            </a>
+                          ) : (
+                            <span>{row.model}</span>
+                          )}
+                        </th>
+                        <td>{row.hpKw}</td>
+                        <td>{row.cylinders}C / Ø{row.boreMm}</td>
+                        <td>{row.disp50.toFixed(2)}</td>
+                        <td>{row.maxCurrentA}A · {row.lra}</td>
+                        <td>{row.discharge} / {row.suction}</td>
+                        <td>{row.footMm}</td>
+                        <td>{row.weightKg} kg</td>
+                        <td>
+                          <button
+                            type="button"
+                            className="table-quote-btn"
+                            onClick={() => onQuoteModel(row.model)}
+                          >
+                            {l('Quote', '询价')} <ArrowRight size={12} />
+                          </button>
+                        </td>
+                      </tr>
+                    ))}
               </tbody>
             </table>
           </div>
@@ -190,56 +244,50 @@ export function FullCatalogExplorer({ lang, onQuoteModel }) {
       )}
 
       {tab === '4s6s' && (
-        <>
-          <div className="table-scroll" tabIndex="0">
-            <table>
-              <thead>
-                <tr>
-                  <th>{l('Model', '型号')}</th>
-                  <th>{l('HP / Cyl', '匹数 / 缸数')}</th>
-                  <th>{l('Disp. 50/60Hz (m³/h)', '排量 50/60Hz')}</th>
-                  <th>{l('R404A -10°C / Cond 40°C (kW)', 'R404A -10°C/40°C (冷/功 kW)')}</th>
-                  <th>{l('R404A -25°C / Cond 40°C (kW)', 'R404A -25°C/40°C (冷/功 kW)')}</th>
-                  <th>{l('R404A -25°C / Cond 50°C (kW)', 'R404A -25°C/50°C (冷/功 kW)')}</th>
-                  <th>{l('Foot / Wt', '底脚 / 净重')}</th>
-                  <th>{l('Action', '操作')}</th>
-                </tr>
-              </thead>
-              <tbody>
-                {filtered4S6S.map((row) => (
-                  <tr key={row.model}>
-                    <th scope="row">{row.model}</th>
-                    <td>{row.hp} HP · {row.cylinders}C</td>
-                    <td>{row.disp50_60}</td>
-                    <td>{row.r404a_c40_e10}</td>
-                    <td>{row.r404a_c40_e25}</td>
-                    <td>{row.r404a_c50_e25}</td>
-                    <td>{row.footMm} · {row.weightKg} kg</td>
-                    <td>
-                      <button
-                        type="button"
-                        className="table-quote-btn"
-                        onClick={() => onQuoteModel(row.model)}
-                      >
-                        {l('Quote', '询价')} <ArrowRight size={12} />
-                      </button>
-                    </td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
-          <p className="table-footnote">
-            {l(
-              'Factory test baseline (Slides 13–14): R404A, 50Hz, 20°C suction gas, 0K subcooling. Blue-zone low-temp points require cylinder head cooling fan.',
-              '工厂实测基准（样本 P8–P9）：R404A · 50Hz · 吸气温度 20°C · 过冷度 0K；低温深冷工况须选配缸头冷却风机。',
-            )}
-          </p>
-        </>
+        <div className={tableClassName} tabIndex="0">
+          <table>
+            <thead>
+              <tr>
+                <th>{l('Model', '型号')}</th>
+                <th>{l('HP / Cyl', '匹数 / 缸数')}</th>
+                <th>{l('Disp. 50/60Hz (m³/h)', '排量 50/60Hz')}</th>
+                <th>{l('R404A -10°C / Cond 40°C (kW)', 'R404A -10°C/40°C (冷/功 kW)')}</th>
+                <th>{l('R404A -25°C / Cond 40°C (kW)', 'R404A -25°C/40°C (冷/功 kW)')}</th>
+                <th>{l('R404A -25°C / Cond 50°C (kW)', 'R404A -25°C/50°C (冷/功 kW)')}</th>
+                <th>{l('Foot / Wt', '底脚 / 净重')}</th>
+                <th>{l('Action', '操作')}</th>
+              </tr>
+            </thead>
+            <tbody>
+              {visibleRows.length === 0
+                ? renderEmptyRow(8)
+                : visibleRows.map((row) => (
+                    <tr key={row.model}>
+                      <th scope="row">{row.model}</th>
+                      <td>{row.hp} HP · {row.cylinders}C</td>
+                      <td>{row.disp50_60}</td>
+                      <td>{row.r404a_c40_e10}</td>
+                      <td>{row.r404a_c40_e25}</td>
+                      <td>{row.r404a_c50_e25}</td>
+                      <td>{row.footMm} · {row.weightKg} kg</td>
+                      <td>
+                        <button
+                          type="button"
+                          className="table-quote-btn"
+                          onClick={() => onQuoteModel(row.model)}
+                        >
+                          {l('Quote', '询价')} <ArrowRight size={12} />
+                        </button>
+                      </td>
+                    </tr>
+                  ))}
+            </tbody>
+          </table>
+        </div>
       )}
 
       {tab === 'twostage' && (
-        <div className="table-scroll" tabIndex="0">
+        <div className={tableClassName} tabIndex="0">
           <table>
             <thead>
               <tr>
@@ -255,34 +303,36 @@ export function FullCatalogExplorer({ lang, onQuoteModel }) {
               </tr>
             </thead>
             <tbody>
-              {filteredTwoStage.map((row) => (
-                <tr key={row.model}>
-                  <th scope="row">{row.model}</th>
-                  <td>{row.family}</td>
-                  <td>{row.hpKw}</td>
-                  <td>{row.cylinders}C</td>
-                  <td>{row.dispLpHp}</td>
-                  <td>{row.maxCurrentA}A · {row.lra}</td>
-                  <td>{row.dimsMm}</td>
-                  <td>{row.oilL}L · {row.weightKg} kg</td>
-                  <td>
-                    <button
-                      type="button"
-                      className="table-quote-btn"
-                      onClick={() => onQuoteModel(row.model)}
-                    >
-                      {l('Quote', '询价')} <ArrowRight size={12} />
-                    </button>
-                  </td>
-                </tr>
-              ))}
+              {visibleRows.length === 0
+                ? renderEmptyRow(9)
+                : visibleRows.map((row) => (
+                    <tr key={row.model}>
+                      <th scope="row">{row.model}</th>
+                      <td>{row.family}</td>
+                      <td>{row.hpKw}</td>
+                      <td>{row.cylinders}C</td>
+                      <td>{row.dispLpHp}</td>
+                      <td>{row.maxCurrentA}A · {row.lra}</td>
+                      <td>{row.dimsMm}</td>
+                      <td>{row.oilL}L · {row.weightKg} kg</td>
+                      <td>
+                        <button
+                          type="button"
+                          className="table-quote-btn"
+                          onClick={() => onQuoteModel(row.model)}
+                        >
+                          {l('Quote', '询价')} <ArrowRight size={12} />
+                        </button>
+                      </td>
+                    </tr>
+                  ))}
             </tbody>
           </table>
         </div>
       )}
 
       {tab === 'screw' && (
-        <div className="table-scroll" tabIndex="0">
+        <div className={tableClassName} tabIndex="0">
           <table>
             <thead>
               <tr>
@@ -298,30 +348,64 @@ export function FullCatalogExplorer({ lang, onQuoteModel }) {
               </tr>
             </thead>
             <tbody>
-              {filteredScrew.map((row) => (
-                <tr key={row.model}>
-                  <th scope="row">{row.model}</th>
-                  <td>{row.group}</td>
-                  <td>{row.hpKw}</td>
-                  <td>{row.capacitySteps}</td>
-                  <td>{row.dispM3h}</td>
-                  <td>{row.maxCurrentA} A</td>
-                  <td>{row.maxPowerKw} kW</td>
-                  <td>{row.lra}</td>
-                  <td>
-                    <button
-                      type="button"
-                      className="table-quote-btn"
-                      onClick={() => onQuoteModel(row.model)}
-                    >
-                      {l('Quote', '询价')} <ArrowRight size={12} />
-                    </button>
-                  </td>
-                </tr>
-              ))}
+              {visibleRows.length === 0
+                ? renderEmptyRow(9)
+                : visibleRows.map((row) => (
+                    <tr key={row.model}>
+                      <th scope="row">{row.model}</th>
+                      <td>{row.group}</td>
+                      <td>{row.hpKw}</td>
+                      <td>{row.capacitySteps}</td>
+                      <td>{row.dispM3h}</td>
+                      <td>{row.maxCurrentA} A</td>
+                      <td>{row.maxPowerKw} kW</td>
+                      <td>{row.lra}</td>
+                      <td>
+                        <button
+                          type="button"
+                          className="table-quote-btn"
+                          onClick={() => onQuoteModel(row.model)}
+                        >
+                          {l('Quote', '询价')} <ArrowRight size={12} />
+                        </button>
+                      </td>
+                    </tr>
+                  ))}
             </tbody>
           </table>
         </div>
+      )}
+
+      {hasMore && (
+        <div className="table-expand-bar">
+          <button
+            type="button"
+            className="table-expand-btn"
+            aria-expanded={expanded}
+            onClick={handleToggleExpand}
+          >
+            {expanded ? (
+              <>
+                {l(`Collapse to top ${DEFAULT_VISIBLE_ROWS} models`, `收起列表（仅显示前 ${DEFAULT_VISIBLE_ROWS} 款）`)}
+                <ChevronUp size={15} />
+              </>
+            ) : (
+              <>
+                {l(`Show all ${activeRows.length} models (+${hiddenCount} more)`, `展开全部 ${activeRows.length} 款（还有 ${hiddenCount} 款）`)}
+                <ChevronDown size={15} />
+              </>
+            )}
+          </button>
+        </div>
+      )}
+
+      {tab === '4s6s' && (
+        <p className="table-footnote">
+          {l(
+            'Factory test baseline (Slides 13–14): R404A, 50Hz, 20°C suction gas, 0K subcooling. Blue-zone low-temp points require cylinder head cooling fan.',
+            '工厂实测基准（样本 P8–P9）：R404A · 50Hz · 吸气温度 20°C · 过冷度 0K；低温深冷工况须选配缸头冷却风机。',
+          )}
+        </p>
       )}
     </div>
   );

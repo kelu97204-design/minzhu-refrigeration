@@ -3000,6 +3000,55 @@ footer .brand-emblem img {
   white-space: nowrap;
 }
 
+.table-scroll--expandable {
+  border-bottom-left-radius: 0;
+  border-bottom-right-radius: 0;
+}
+
+.table-scroll--collapsed tbody tr:last-child th,
+.table-scroll--collapsed tbody tr:last-child td {
+  border-bottom: 0;
+}
+
+.table-expand-bar {
+  display: flex;
+  justify-content: center;
+  padding: 12px 16px;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-top: 1px solid var(--line);
+  border-radius: 0 0 var(--radius) var(--radius);
+}
+
+.table-expand-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 38px;
+  padding: 8px 20px;
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius-sm);
+  background: var(--bg);
+  color: var(--ink);
+  font-size: 13px;
+  font-weight: 600;
+  transition: background 0.15s, border-color 0.15s, color 0.15s;
+}
+
+.table-expand-btn:hover {
+  background: var(--dark);
+  border-color: var(--dark);
+  color: #ffffff;
+}
+
+.table-empty-row {
+  text-align: center;
+  color: var(--ink-subtle);
+  padding: 24px 16px;
+  font-family: var(--font-sans);
+}
+
 .equipment-block {
   margin-top: 8px;
 }
@@ -3358,6 +3407,13 @@ footer .brand-emblem img {
   .subseries-pills button {
     padding: 6px 11px;
     font-size: 12px;
+  }
+  .table-expand-bar {
+    padding: 10px 12px;
+  }
+  .table-expand-btn {
+    width: 100%;
+    font-size: 12.5px;
   }
   .equipment-media {
     height: 195px;
