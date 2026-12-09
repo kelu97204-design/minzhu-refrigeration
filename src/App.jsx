@@ -46,7 +46,7 @@ export function App() {
     let frame = 0;
     const update = () => {
       frame = 0;
-      const sections = [...document.querySelectorAll('main > section[id]')];
+      const sections = [...document.querySelectorAll('main section[id], #full-catalog')];
       const current = sections.filter((s) => s.getBoundingClientRect().top <= 150).at(-1);
       setActive(current?.id || 'top');
     };
@@ -189,7 +189,7 @@ export function App() {
             <div className="about-copy">
               <p className="eyebrow">{t.aboutKicker}</p>
               <h2>
-                {t.aboutTitle[0]}
+                {t.aboutTitle[0]}{' '}
                 <br />
                 {t.aboutTitle[1]}
               </h2>
@@ -244,7 +244,7 @@ export function App() {
           <div>
             <p className="eyebrow">{t.contactKicker}</p>
             <h2>
-              {t.contactTitle[0]}
+              {t.contactTitle[0]}{' '}
               <br />
               {t.contactTitle[1]}
             </h2>

@@ -71,7 +71,7 @@ export const copy = {
     ],
     sourcePhoto: '企业公开产品实拍',
     askProduct: '咨询这款产品',
-    aboutKicker: '04 / 关于库美克',
+    aboutKicker: '06 / 关于库美克',
     aboutTitle: ['玉环民主制冷实业有限公司', '始于 1992 年'],
     aboutBody:
       'COOLMEIKE / 库美克是玉环民主制冷实业有限公司的产品品牌。公司成立于 1992 年，位于浙江省台州市玉环市坎门街道里澳工业区，围绕半封闭制冷压缩机、机组配件及冷凝器开展制造业务。',
@@ -82,7 +82,7 @@ export const copy = {
     locationLabel: '制造基地',
     categories: '产品范围',
     categoriesValue: '压缩机 / 机组 / 配件',
-    contactKicker: '05 / 询价与选型',
+    contactKicker: '07 / 询价与选型',
     contactTitle: ['提交型号询价', '或上传铭牌找替换'],
     contactIntro: '支持直接填写询价与上传铭牌照片，也可一键带入型号参数至 WhatsApp 或邮件沟通。',
     phone: '致电沟通',
@@ -174,7 +174,7 @@ export const copy = {
     ],
     sourcePhoto: 'PHOTO FROM THE COMPANY CATALOG',
     askProduct: 'Ask about this product',
-    aboutKicker: '04 / ABOUT COOLMEIKE',
+    aboutKicker: '06 / ABOUT COOLMEIKE',
     aboutTitle: ['Yuhuan Minzhu Refrigeration', 'Manufacturing Since 1992'],
     aboutBody:
       'COOLMEIKE is the product brand of Yuhuan Minzhu Refrigeration Industrial Co., Ltd. Established in 1992 and located in Kanmen, Yuhuan, Zhejiang, China, the company manufactures semi-hermetic refrigeration compressors, compressor components, and condensers.',
@@ -185,7 +185,7 @@ export const copy = {
     locationLabel: 'Manufacturing Base',
     categories: 'Product Focus',
     categoriesValue: 'Compressors / Units / Parts',
-    contactKicker: '05 / INQUIRY & REPLACEMENT',
+    contactKicker: '07 / INQUIRY & REPLACEMENT',
     contactTitle: ['Request a Quote or', 'Upload a Nameplate'],
     contactIntro:
       'Submit an engineering inquiry or replacement check directly, or pre-fill your model details into WhatsApp and email.',

@@ -190,50 +190,52 @@ export function FullCatalogExplorer({ lang, onQuoteModel }) {
       )}
 
       {tab === '4s6s' && (
-        <div className="table-scroll" tabIndex="0">
-          <table>
-            <thead>
-              <tr>
-                <th>{l('Model', '型号')}</th>
-                <th>{l('HP / Cyl', '匹数 / 缸数')}</th>
-                <th>{l('Disp. 50/60Hz (m³/h)', '排量 50/60Hz')}</th>
-                <th>{l('R404A -10°C / Cond 40°C (kW)', 'R404A -10°C/40°C (冷/功 kW)')}</th>
-                <th>{l('R404A -25°C / Cond 40°C (kW)', 'R404A -25°C/40°C (冷/功 kW)')}</th>
-                <th>{l('R404A -25°C / Cond 50°C (kW)', 'R404A -25°C/50°C (冷/功 kW)')}</th>
-                <th>{l('Foot / Wt', '底脚 / 净重')}</th>
-                <th>{l('Action', '操作')}</th>
-              </tr>
-            </thead>
-            <tbody>
-              {filtered4S6S.map((row) => (
-                <tr key={row.model}>
-                  <th scope="row">{row.model}</th>
-                  <td>{row.hp} HP · {row.cylinders}C</td>
-                  <td>{row.disp50_60}</td>
-                  <td>{row.r404a_c40_e10}</td>
-                  <td>{row.r404a_c40_e25}</td>
-                  <td>{row.r404a_c50_e25}</td>
-                  <td>{row.footMm} · {row.weightKg} kg</td>
-                  <td>
-                    <button
-                      type="button"
-                      className="table-quote-btn"
-                      onClick={() => onQuoteModel(row.model)}
-                    >
-                      {l('Quote', '询价')} <ArrowRight size={12} />
-                    </button>
-                  </td>
+        <>
+          <div className="table-scroll" tabIndex="0">
+            <table>
+              <thead>
+                <tr>
+                  <th>{l('Model', '型号')}</th>
+                  <th>{l('HP / Cyl', '匹数 / 缸数')}</th>
+                  <th>{l('Disp. 50/60Hz (m³/h)', '排量 50/60Hz')}</th>
+                  <th>{l('R404A -10°C / Cond 40°C (kW)', 'R404A -10°C/40°C (冷/功 kW)')}</th>
+                  <th>{l('R404A -25°C / Cond 40°C (kW)', 'R404A -25°C/40°C (冷/功 kW)')}</th>
+                  <th>{l('R404A -25°C / Cond 50°C (kW)', 'R404A -25°C/50°C (冷/功 kW)')}</th>
+                  <th>{l('Foot / Wt', '底脚 / 净重')}</th>
+                  <th>{l('Action', '操作')}</th>
                 </tr>
-              ))}
-            </tbody>
-          </table>
+              </thead>
+              <tbody>
+                {filtered4S6S.map((row) => (
+                  <tr key={row.model}>
+                    <th scope="row">{row.model}</th>
+                    <td>{row.hp} HP · {row.cylinders}C</td>
+                    <td>{row.disp50_60}</td>
+                    <td>{row.r404a_c40_e10}</td>
+                    <td>{row.r404a_c40_e25}</td>
+                    <td>{row.r404a_c50_e25}</td>
+                    <td>{row.footMm} · {row.weightKg} kg</td>
+                    <td>
+                      <button
+                        type="button"
+                        className="table-quote-btn"
+                        onClick={() => onQuoteModel(row.model)}
+                      >
+                        {l('Quote', '询价')} <ArrowRight size={12} />
+                      </button>
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
           <p className="table-footnote">
             {l(
               'Factory test baseline (Slides 13–14): R404A, 50Hz, 20°C suction gas, 0K subcooling. Blue-zone low-temp points require cylinder head cooling fan.',
               '工厂实测基准（样本 P8–P9）：R404A · 50Hz · 吸气温度 20°C · 过冷度 0K；低温深冷工况须选配缸头冷却风机。',
             )}
           </p>
-        </div>
+        </>
       )}
 
       {tab === 'twostage' && (

@@ -178,7 +178,7 @@ export function ApplicationGuide({ lang, onSelect }) {
     <section id="applications" className="application-guide">
       <div className="application-guide-panel">
         <div className="section-heading">
-          <p className="eyebrow">02 / {l('APPLICATION MATCHING', '应用选型')}</p>
+          <p className="eyebrow">04 / {l('APPLICATION MATCHING', '应用选型')}</p>
           <div className="heading-row">
             <h2>{l('Select by operating requirement.', '按实际工况与用途选型。')}</h2>
             <p className="section-intro">

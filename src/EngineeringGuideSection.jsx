@@ -42,39 +42,41 @@ export function EngineeringGuideSection({ lang }) {
 
   return (
     <section id="engineering" className="engineering-section" aria-labelledby="engineering-title">
-      <div className="section-heading">
-        <p className="eyebrow">05 / {l('FACTORY ENGINEERING & COMMISSIONING', '工厂工程规范与调试标准')}</p>
-        <div className="heading-row">
-          <h2 id="engineering-title">
-            {l('Installation Limits, Electrical Wiring & Commissioning Guidelines', '安装边界、电气接线与现场调试规范')}
-          </h2>
-          <p className="section-intro">
-            {l(
-              'Direct engineering operating limits and startup checks from the Yuhuan Minzhu 48-page technical manual for contractors and rack builders.',
-              '直接提取自《玉环民主制冷样本手册》第 30–35 页原厂技术指南，供冷库工程商与并联机架厂安装验收核对。',
-            )}
-          </p>
+      <div className="engineering-panel">
+        <div className="section-heading">
+          <p className="eyebrow">05 / {l('FACTORY ENGINEERING & COMMISSIONING', '工厂工程规范与调试标准')}</p>
+          <div className="heading-row">
+            <h2 id="engineering-title">
+              {l('Installation Limits, Electrical Wiring & Commissioning Guidelines', '安装边界、电气接线与现场调试规范')}
+            </h2>
+            <p className="section-intro">
+              {l(
+                'Direct engineering operating limits and startup checks from the Yuhuan Minzhu 48-page technical manual for contractors and rack builders.',
+                '直接提取自《玉环民主制冷样本手册》第 30–35 页原厂技术指南，供冷库工程商与并联机架厂安装验收核对。',
+              )}
+            </p>
+          </div>
         </div>
-      </div>
 
-      <div className="engineering-grid">
-        {cards.map((card) => {
-          const Icon = card.icon;
-          return (
-            <article key={card.tag} className="engineering-card">
-              <div className="engineering-card-head">
-                <span className="eyebrow">{card.tag}</span>
-                <Icon size={18} aria-hidden="true" />
-              </div>
-              <h3>{card.title}</h3>
-              <ul>
-                {card.points.map((pt) => (
-                  <li key={pt}>{pt}</li>
-                ))}
-              </ul>
-            </article>
-          );
-        })}
+        <div className="engineering-grid">
+          {cards.map((card) => {
+            const Icon = card.icon;
+            return (
+              <article key={card.tag} className="engineering-card">
+                <div className="engineering-card-head">
+                  <span className="eyebrow">{card.tag}</span>
+                  <Icon size={18} aria-hidden="true" />
+                </div>
+                <h3>{card.title}</h3>
+                <ul>
+                  {card.points.map((pt) => (
+                    <li key={pt}>{pt}</li>
+                  ))}
+                </ul>
+              </article>
+            );
+          })}
+        </div>
       </div>
     </section>
   );
