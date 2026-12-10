@@ -181,12 +181,6 @@ export function ApplicationGuide({ lang, onSelect }) {
           <p className="eyebrow">04 / {l('APPLICATION MATCHING', '应用选型')}</p>
           <div className="heading-row">
             <h2>{l('Select by operating requirement.', '按实际工况与用途选型。')}</h2>
-            <p className="section-intro">
-              {l(
-                'Not sure which model fits? Choose an operating scenario below to pre-fill your engineering inquiry.',
-                '如果不确定具体型号，选择以下应用场景即可带入询价需求。',
-              )}
-            </p>
           </div>
         </div>
 

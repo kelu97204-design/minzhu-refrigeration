@@ -49,12 +49,6 @@ export function EngineeringGuideSection({ lang }) {
             <h2 id="engineering-title">
               {l('Installation Limits, Electrical Wiring & Commissioning Guidelines', '安装边界、电气接线与现场调试规范')}
             </h2>
-            <p className="section-intro">
-              {l(
-                'Direct engineering operating limits and startup checks from the Yuhuan Minzhu 48-page technical manual for contractors and rack builders.',
-                '直接提取自《玉环民主制冷样本手册》第 30–35 页原厂技术指南，供冷库工程商与并联机架厂安装验收核对。',
-              )}
-            </p>
           </div>
         </div>
 
